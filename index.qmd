@@ -1,0 +1,18 @@
+---
+title: "Statistical Fundamentals for Data Science Applications"
+subtitle: "Companion website, 2nd edition"
+---
+
+This website accompanies the book **Statistical Fundamentals for Data Science Applications** (2nd edition).
+
+Each chapter page contains **all the R code of that chapter**, in the same order as the book, and a **Run** button under every block. The code runs inside your browser using [webR](https://docs.r-wasm.org/webr/latest/), so it works on a phone or a computer with nothing to install.
+
+The explanations, derivations and exercises are in the book. This site gives you the code and the figures in colour.
+
+## Chapters
+
+- [Chapter 9: Testing of Hypothesis and Power Curves](ch9.qmd)
+
+## Prefer RStudio?
+
+Every chapter page has a link to download all of its code as one `.R` file.
