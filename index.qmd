@@ -12,6 +12,7 @@ The explanations, derivations and exercises are in the book. This site gives you
 ## Chapters
 
 - [Chapter 9: Testing of Hypothesis and Power Curves](ch9.qmd)
+- [Chapter 10: Confidence Intervals and Coverage Probability](ch10.qmd)
 
 ## Prefer RStudio?
 

@@ -5,6 +5,7 @@ project:
     - code/
     - figures/
     - webr-runner.js
+    - ch10_code.R
 
 website:
   title: "Statistical Fundamentals for Data Science Applications"
@@ -15,6 +16,8 @@ website:
         text: Home
       - href: ch9.qmd
         text: "Chapter 9"
+      - href: ch10.qmd
+        text: "Chapter 10"
 
 format:
   html:
