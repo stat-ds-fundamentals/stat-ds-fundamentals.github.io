@@ -14,6 +14,12 @@ The explanations, derivations and exercises are in the book. This site gives you
 - [Chapter 9: Testing of Hypothesis and Power Curves](ch9.qmd)
 - [Chapter 10: Confidence Intervals and Coverage Probability](ch10.qmd)
 
+## For teachers
+
+Printable classroom material that goes with the book:
+
+- [Chapter 9: *Is Rahul Regular?*, a paper chit demonstration of the *p*-value](ch9_teacher_kit.pdf) (1 page: chits to print and cut out)
+
 ## Prefer RStudio?
 
 Every chapter page has a link to download all of its code as one `.R` file.
