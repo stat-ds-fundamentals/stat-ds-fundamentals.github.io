@@ -14,6 +14,10 @@ The explanations, derivations and exercises are in the book. This site gives you
 - [Chapter 9: Testing of Hypothesis and Power Curves](ch9.qmd)
 - [Chapter 10: Confidence Intervals and Coverage Probability](ch10.qmd)
 
+## Interactive pages
+
+- [The likelihood ratio test in 3D](lrt-3d/index.html) (Chapter 9): draw samples from a Gamma distribution, turn the likelihood mountain in 3D, and decide whether to accept or reject $H_0$. Works on a phone; nothing to install.
+
 ## For teachers
 
 Printable classroom material that goes with the book:
