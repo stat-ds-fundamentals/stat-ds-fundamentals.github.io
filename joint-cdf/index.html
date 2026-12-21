@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joint CDF, Step by Step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{--board:#1d3f27;--board2:#234a2f;--frame:#6fb3b8;--chalk:#f4f1e6;--soft:#cfe0d3;--orange:#f6a623;--teal:#6fb3b8;--ink:#1d1d1f}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.6 "Nunito",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+ background-color:#eef0ef;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='70'%3E%3Cg fill='none' stroke='%236fb3b8' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M0 1.5 Q40 0.5 80 2 T160 1.5'/%3E%3Cpath d='M0 36.5 Q40 35.5 80 37 T160 36'/%3E%3Cpath d='M40 2 L41 36'/%3E%3Cpath d='M120 2 L119 36'/%3E%3Cpath d='M1 37 L0 70'/%3E%3Cpath d='M80 37 L81 70'/%3E%3C/g%3E%3C/svg%3E");}
+.lamps{display:flex;justify-content:space-around;max-width:1100px;margin:0 auto;height:34px}
+.lamps span{display:block;width:150px;height:14px;margin-top:20px;background:#5a3a2a;border-radius:8px 8px 3px 3px;box-shadow:0 5px 0 var(--orange);position:relative}
+.lamps span::before{content:"";position:absolute;left:50%;top:-20px;width:5px;height:20px;background:#5a3a2a;transform:translateX(-50%)}
+main{max-width:1100px;margin:0 auto;padding:12px 20px 30px}
+.titlebar{text-align:center;margin:10px auto 6px;background:rgba(238,240,239,.92);border-radius:14px;padding:6px 18px 8px;max-width:760px}
+h1{font-family:"Kalam",cursive;font-weight:700;color:var(--orange);font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.05;margin:0;text-shadow:0 2px 0 rgba(0,0,0,.08)}
+.sub{font-weight:700;color:#244d36;font-size:1.1rem;margin:4px 0 0}
+.board{background:radial-gradient(ellipse at 30% 20%,var(--board2),var(--board) 70%);border:14px solid var(--frame);border-radius:6px;box-shadow:0 8px 0 rgba(0,0,0,.08),inset 0 0 60px rgba(0,0,0,.35);padding:18px 20px 20px;margin:16px 0;color:var(--chalk)}
+.ledge{height:12px;background:var(--frame);margin:-16px 20px 10px;border-radius:0 0 6px 6px;position:relative}
+.ledge::before,.ledge::after{content:"";position:absolute;top:-4px;height:6px;border-radius:3px}
+.ledge::before{left:18%;width:60px;background:var(--orange)}
+.ledge::after{right:20%;width:38px;background:#fff;box-shadow:-48px 0 0 #fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:700 1rem "Kalam",cursive;padding:5px 16px;border-radius:8px;border:2px solid var(--orange);background:var(--orange);color:#1d3f27;cursor:pointer}
+button.ghost{background:transparent;color:var(--orange)}
+button:hover{filter:brightness(1.08)}
+.status{font-family:"Kalam",cursive;color:var(--soft)}
+.hidden{display:none!important}
+.animwrap{display:grid;grid-template-columns:minmax(0,560px) 1fr;gap:20px;align-items:start;margin-top:10px}
+@media(max-width:860px){.animwrap{grid-template-columns:1fr}}
+#acv{width:100%;max-width:560px;border:2px dashed rgba(244,241,230,.25);border-radius:6px;touch-action:none;display:block}
+.atitle{font-family:"Kalam",cursive;font-weight:700;font-size:1.55rem;color:var(--orange);line-height:1.2;margin-bottom:6px}
+#aText{color:var(--chalk)}
+#aText b{color:#fff}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:.88rem;color:var(--soft);margin-top:8px}
+.key .k::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;background:var(--c)}
+.aregs,.lims{list-style:none;padding:0;margin:10px 0 0;font-size:.95rem}
+.aregs li,.lims li{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;margin:5px 0;opacity:.3;transition:opacity .3s,box-shadow .3s}
+.aregs li.on{opacity:1}
+.aregs li.cur,.lims li.cur{opacity:1;box-shadow:0 0 0 2px var(--orange) inset;background:rgba(255,255,255,.05)}
+.sw{flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:2px solid var(--chalk);display:inline-flex;align-items:center;justify-content:center;font:700 .95rem "Kalam",cursive;color:#1d3f27}
+.alive,.rule,.why2{margin-top:10px;padding:10px 12px;border:1.5px dashed rgba(244,241,230,.45);border-radius:8px;font-size:.95rem}
+.deriv{margin-top:6px}
+.deriv .dl{opacity:0;transform:translateY(4px);transition:opacity .5s,transform .5s;padding:3px 0}
+.deriv .dl.show{opacity:1;transform:none}
+.deriv .ans{border-top:1.5px dashed rgba(244,241,230,.45);margin-top:4px;padding-top:6px;color:var(--orange)}
+.katex{font-size:1.08em;color:inherit}
+.footer{height:46px;background:linear-gradient(var(--orange) 0 40%,var(--teal) 40% 100%);margin-top:10px}
+small.note{color:var(--soft)}
+</style></head><body>
+<div class="lamps"><span></span><span></span><span></span></div>
+<main>
+<div class="titlebar"><h1>The Joint CDF, Step by Step</h1>
+<p class="sub">\(f(x,y)=10xy^2\) on \(0&lt;x&lt;y&lt;1\): from the triangle to every formula!</p></div>
+
+<div class="board">
+<div class="row">
+<button class="ghost" id="aBack">◀ Back</button><button id="aPlay">▶ Play</button><button class="ghost" id="aNext">Next ▶</button>
+<span class="status" id="aStage"></span>
+</div>
+<div class="animwrap">
+<div><canvas id="acv" aria-label="Animated explanation of the joint CDF"></canvas>
+<div class="key"><span class="k" style="--c:#78b4f0">support (\(f&gt;0\))</span><span class="k" style="--c:#f6a623">box: \(u\le x,\ v\le y\)</span><span class="k" style="--c:#ff6b6b">overlap \(=F(x,y)\)</span></div></div>
+<div>
+<div id="aTitle" class="atitle"></div>
+<div id="aText"></div>
+<ul id="aRegions" class="aregs hidden"></ul>
+<ul id="aLimits" class="lims hidden"></ul>
+<div id="aRule" class="rule hidden"><b>Pattern:</b> \(v\) always starts at the diagonal \(v=u\). The tops are capped by the triangle: \(v\) goes up to \(\min(y,1)\) and \(u\) goes up to \(\min(x,y,1)\).</div>
+<div id="aLive" class="alive hidden"></div>
+<div id="aDeriv" class="deriv hidden"></div>
+</div>
+</div>
+</div>
+<div class="ledge"></div>
+</main>
+<div class="footer"></div>
+<script>
+window.addEventListener('DOMContentLoaded',function(){
+const TEX=el=>{if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});};
+const K=s=>{if(window.katex)return katex.renderToString(s,{throwOnError:false});return '\\('+s+'\\)';};
+const COL={tri:'rgba(120,180,240,0.55)',triB:'#bfe0ff',box:'#f6a623',ov:'rgba(255,107,107,0.9)',ovB:'#ffd2d2',chalk:'#f4f1e6',grid:'rgba(244,241,230,0.55)'};
+const SOLID={1:'#c9d1cb',2:'#78b4f0',3:'#8cd278',4:'#f6a623',5:'#c896f0'};
+const FILL={1:'rgba(244,241,230,0.13)',2:'rgba(120,180,240,0.55)',3:'rgba(140,210,120,0.5)',4:'rgba(246,166,35,0.5)',5:'rgba(200,150,240,0.55)'};
+const LO=-0.4,HI=1.4,TRI=[[0,0],[0,1],[1,1]];
+const R={
+ 1:{cond:'x\\le 0\\ \\text{or}\\ y\\le 0',name:'Corner left of or below the axes',F:'F(x,y)=0',ex:[-0.2,0.6],poly:[[LO,LO],[HI,LO],[HI,0],[0,0],[0,HI],[LO,HI]],lab:[-0.2,-0.2]},
+ 2:{cond:'0<x<y<1',name:'Corner inside the triangle',F:'F(x,y)=\\dfrac{5x^2y^3-2x^5}{3}',ex:[0.45,0.8],poly:TRI,lab:[0.28,0.74]},
+ 3:{cond:'0<y\\le x,\\ y<1',name:'Corner below the diagonal',F:'F(x,y)=y^5',ex:[0.8,0.5],poly:[[0,0],[1,1],[HI,1],[HI,0]],lab:[0.95,0.42]},
+ 4:{cond:'0<x<1,\\ y\\ge 1',name:'Corner above the triangle',F:'F(x,y)=\\dfrac{5x^2-2x^5}{3}',ex:[0.5,1.2],poly:[[0,1],[1,1],[1,HI],[0,HI]],lab:[0.5,1.2]},
+ 5:{cond:'x\\ge 1,\\ y\\ge 1',name:'Corner beyond the triangle',F:'F(x,y)=1',ex:[1.2,1.2],poly:[[1,1],[HI,1],[HI,HI],[1,HI]],lab:[1.2,1.2]}};
+const LIM={1:null,2:['x','y'],3:['y','y'],4:['x','1'],5:['1','1']};
+const LIMNOTE={1:'no overlap, nothing to integrate',2:'',3:'\\(u\\) stops at \\(y\\), not \\(x\\)!',4:'\\(v\\) stops at \\(1\\), not \\(y\\)',5:'the whole triangle'};
+const intTeX=r=>LIM[r]?`\\int_0^{${LIM[r][0]}}\\!\\!\\int_u^{${LIM[r][1]}} 10uv^2\\,dv\\,du`:'';
+const DER={
+ 2:['Region 2 in full: corner inside the triangle','<b>Why these limits?</b> Walk up any strip: you enter the triangle at the diagonal \\(v=u\\) and stop at the box edge \\(v=y\\). The strips run from \\(u=0\\) to the box edge \\(u=x\\).',
+   ['F(x,y)=\\int_0^{x}\\!\\!\\int_u^{y}10uv^2\\,dv\\,du','=\\int_0^{x}\\frac{10u\\,(y^3-u^3)}{3}\\,du','=\\frac{10}{3}\\left[\\frac{x^2y^3}{2}-\\frac{x^5}{5}\\right]','=\\dfrac{5x^2y^3-2x^5}{3}']],
+ 3:['Region 3 in full: corner below the diagonal','<b>Why does \\(u\\) stop at \\(y\\)?</b> The top of every strip is \\(v=y\\), and a strip exists only while \\(u&lt;y\\) (above the diagonal). Past \\(u=y\\) the strip is empty, so the box edge \\(x\\) never matters.',
+   ['F(x,y)=\\int_0^{y}\\!\\!\\int_u^{y}10uv^2\\,dv\\,du','=\\int_0^{y}\\frac{10u\\,(y^3-u^3)}{3}\\,du','=\\frac{10}{3}\\left[\\frac{y^5}{2}-\\frac{y^5}{5}\\right]=\\frac{10}{3}\\cdot\\frac{3y^5}{10}','=y^5']],
+ 4:['Region 4 in full: corner above the triangle','<b>Why does \\(v\\) stop at \\(1\\)?</b> The box edge \\(y\\) lies above the triangle, so each strip is cut first by the triangle\'s top edge \\(v=1\\). \\(u\\) still stops at the box edge \\(x\\).',
+   ['F(x,y)=\\int_0^{x}\\!\\!\\int_u^{1}10uv^2\\,dv\\,du','=\\int_0^{x}\\frac{10u\\,(1-u^3)}{3}\\,du','=\\frac{10}{3}\\left[\\frac{x^2}{2}-\\frac{x^5}{5}\\right]','=\\dfrac{5x^2-2x^5}{3}=F_X(x)']],
+ 5:['Region 5 in full: the whole triangle','<b>Why \\(0\\) to \\(1\\) everywhere?</b> The box covers the triangle completely, so the triangle\'s own edges set every limit.',
+   ['F(x,y)=\\int_0^{1}\\!\\!\\int_u^{1}10uv^2\\,dv\\,du','=\\int_0^{1}\\frac{10u\\,(1-u^3)}{3}\\,du','=\\frac{10}{3}\\left[\\frac{1}{2}-\\frac{1}{5}\\right]=\\frac{10}{3}\\cdot\\frac{3}{10}','=1\\quad\\checkmark']]};
+function Fv(x,y){if(x<=0||y<=0)return 0;if(x>=1&&y>=1)return 1;if(y>=1)return(5*x*x-2*x**5)/3;if(x>=1)return y**5;if(x<y)return(5*x*x*y**3-2*x**5)/3;return y**5;}
+function region(x,y){if(x<=0||y<=0)return 1;if(x>=1&&y>=1)return 5;if(y>=1)return 4;if(x<y)return 2;return 3;}
+function limVals(r,x,y){return {2:[x,y],3:[y,y],4:[x,1],5:[1,1]}[r];}
+function clip(P,inside,inter){const out=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ia=inside(a),ib=inside(b);if(ia)out.push(a);if(ia!==ib)out.push(inter(a,b));}return out;}
+function overlap(x,y){let P=TRI.slice();P=clip(P,p=>p[0]<=x,(a,b)=>{const t=(x-a[0])/(b[0]-a[0]);return[x,a[1]+t*(b[1]-a[1])];});if(P.length<3)return[];P=clip(P,p=>p[1]<=y,(a,b)=>{const t=(y-a[1])/(b[1]-a[1]);return[a[0]+t*(b[0]-a[0]),y];});return P.length<3?[]:P;}
+/* ---------- chalkboard view ---------- */
+const cv=document.getElementById('acv'),ctx=cv.getContext('2d'),S=560,D=Math.max(1,window.devicePixelRatio||1);cv.width=S*D;cv.height=S*D;ctx.scale(D,D);
+const PAD=40,X=u=>PAD+(u-LO)/(HI-LO)*(S-2*PAD),Y=v=>S-PAD-(v-LO)/(HI-LO)*(S-2*PAD),iX=px=>LO+(px-PAD)/(S-2*PAD)*(HI-LO),iY=py=>LO+(S-PAD-py)/(S-2*PAD)*(HI-LO);
+const hc=document.createElement('canvas');hc.width=hc.height=10;const hg=hc.getContext('2d');hg.strokeStyle=COL.box;hg.lineWidth=1.5;hg.beginPath();hg.moveTo(0,10);hg.lineTo(10,0);hg.moveTo(-5,5);hg.lineTo(5,-5);hg.moveTo(5,15);hg.lineTo(15,5);hg.stroke();const HATCH=ctx.createPattern(hc,'repeat');
+const FONT='"Kalam", cursive';
+function clear(){ctx.clearRect(0,0,S,S);}
+function poly(P,fill,stroke,lw){if(!P.length)return;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke();}}
+function line(a,b,dash,w,col){ctx.setLineDash(dash||[]);ctx.strokeStyle=col||COL.chalk;ctx.lineWidth=w||1.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X(a[0]),Y(a[1]));ctx.lineTo(X(b[0]),Y(b[1]));ctx.stroke();ctx.setLineDash([]);}
+function label(t,u,v,size,align,col,bold,italic){ctx.fillStyle=col||COL.chalk;ctx.font=(italic?'italic ':'')+(bold?'700 ':'400 ')+(size||16)+'px '+(italic?'"Times New Roman",serif':FONT);ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.fillText(t,X(u),Y(v));}
+function axes(lab){ctx.strokeStyle=COL.grid;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(X(LO),Y(0));ctx.lineTo(X(HI),Y(0));ctx.moveTo(X(0),Y(LO));ctx.lineTo(X(0),Y(HI));ctx.stroke();
+ ctx.fillStyle=COL.grid;ctx.font='14px '+FONT;ctx.textAlign='center';ctx.textBaseline='top';[0,0.5,1].forEach(t=>ctx.fillText(t,X(t),Y(0)+4));ctx.textAlign='right';ctx.textBaseline='middle';[0.5,1].forEach(t=>ctx.fillText(t,X(0)-6,Y(t)));
+ label(lab[0],HI-0.04,0.06,20,'center',COL.chalk,false,true);label(lab[1],0.06,HI-0.04,20,'center',COL.chalk,false,true);}
+function corner(x,y){line([LO,y],[x,y],[6,6],1.5,COL.chalk);line([x,LO],[x,y],[6,6],1.5,COL.chalk);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X(x),Y(y),7,0,7);ctx.fill();label('(x, y)',x+0.04,y+0.07,17,'left','#fff',true);}
+function box(x,y,alpha){ctx.globalAlpha=alpha==null?1:alpha;poly([[LO,LO],[x,LO],[x,y],[LO,y]],HATCH);ctx.globalAlpha=1;}
+function tri(){poly(TRI,COL.tri,COL.triB,2.4);}
+function ov(x,y){poly(overlap(x,y),COL.ov,COL.ovB,2);}
+function badge(r,u,v){ctx.fillStyle=SOLID[r];ctx.beginPath();ctx.arc(X(u),Y(v),15,0,7);ctx.fill();ctx.strokeStyle=COL.chalk;ctx.lineWidth=2;ctx.stroke();label(String(r),u,v-0.005,18,'center','#1d3f27',true);}
+function arrow(a,b,col){const ax=X(a[0]),ay=Y(a[1]),bx=X(b[0]),by=Y(b[1]);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();
+ [[ax,ay,bx,by],[bx,by,ax,ay]].forEach(([p,q,r_,s])=>{const an=Math.atan2(q-s,p-r_),h=10;ctx.beginPath();ctx.moveTo(p,q);ctx.lineTo(p-h*Math.cos(an-0.45),q-h*Math.sin(an-0.45));ctx.lineTo(p-h*Math.cos(an+0.45),q-h*Math.sin(an+0.45));ctx.closePath();ctx.fill();});}
+function labelBox(t,u,v,size,align){ctx.font='700 '+size+'px '+FONT;const w=ctx.measureText(t).width,h=size*1.35,px=8;let x0=X(u);if(align==='center')x0-=w/2;const y0=Y(v)-h/2;
+ ctx.fillStyle='rgba(12,28,18,0.92)';ctx.strokeStyle='#f6a623';ctx.lineWidth=2;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0-px,y0,w+2*px,h,7);else ctx.rect(x0-px,y0,w+2*px,h);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#ffe9a8';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,x0,Y(v)+1);}
+function limits(r,x,y,fr){const L=limVals(r,x,y);if(!L)return;const uT=L[0],vT=L[1],u0=uT*(fr==null?0.45:Math.max(0.04,Math.min(0.96,fr))),w=0.035;
+ poly([[u0-w,u0],[u0+w,u0],[u0+w,vT],[u0-w,vT]],'rgba(120,10,30,0.75)','#fff',1);
+ arrow([u0+0.09,u0],[u0+0.09,vT],'#fff');labelBox('v: u → '+LIM[r][1],u0+0.14,(u0+vT)/2,16,'left');
+ arrow([0,-0.13],[uT,-0.13],'#fff');labelBox('u: 0 → '+LIM[r][0],uT/2,-0.24,16,'center');}
+/* ---------- panels ---------- */
+const ul=document.getElementById('aRegions'),ulL=document.getElementById('aLimits');
+for(let r=1;r<=5;r++){const li=document.createElement('li');li.dataset.r=r;li.innerHTML=`<span class="sw" style="background:${SOLID[r]}">${r}</span><span>${K(R[r].cond)}<br>${R[r].name}<br>${K(R[r].F)}</span>`;ul.appendChild(li);
+ const l2=document.createElement('li');l2.dataset.r=r;l2.innerHTML=`<span class="sw" style="background:${SOLID[r]}">${r}</span><span>${LIM[r]?K(intTeX(r))+'<br>':''}${K(R[r].F)}${LIMNOTE[r]?'<br><small class="note">'+LIMNOTE[r]+'</small>':''}</span>`;ulL.appendChild(l2);}
+TEX(ulL);
+let cx=0.45,cy=0.8,dragging=false;
+const STAGES=[
+ {title:'1. Where does \\(f\\) live?',text:'\\(f(x,y)=10xy^2\\) only when \\(0&lt;x&lt;y&lt;1\\), and zero everywhere else. That is three conditions: \\(x>0\\), \\(y&lt;1\\) and \\(x&lt;y\\). Each one is a line; together they leave the <b>blue triangle</b>.',dur:4200,draw(t){clear();axes(['x','y']);
+   const a=Math.min(1,t*3),b=Math.min(1,Math.max(0,t*3-1)),c=Math.min(1,Math.max(0,t*3-2));
+   if(a>0){line([0,LO],[0,LO+(HI-LO)*a],[],3,'#ff9ecb');if(a>0.9)label('x = 0',-0.15,1.3,18,'center','#ff9ecb',true);}
+   if(b>0){line([LO,1],[LO+(HI-LO)*b,1],[10,7],3,'#9be37a');if(b>0.9)label('y = 1',1.3,1.08,18,'center','#9be37a',true);}
+   if(c>0){line([LO,LO],[LO+(HI-LO)*c,LO+(HI-LO)*c],[3,7],3,'#ffcf5a');if(c>0.9)label('y = x',1.2,1.37,18,'center','#ffcf5a',true);}
+   if(t>0.97){ctx.globalAlpha=Math.min(1,(t-0.97)*40);tri();ctx.globalAlpha=1;label('f > 0',0.27,0.72,20,'center','#fff',true);label('f = 0',0.95,0.33,20,'center',COL.grid,true);}}},
+ {title:'2. \\(F(x,y)\\) looks below and to the left',text:'Fix a corner \\((x,y)\\). Then \\(F(x,y)=\\mathbb{P}(X\\le x,\\,Y\\le y)\\) collects everything <b>below and to the left</b> of the corner: the <b>orange hatched box</b>. The box is far bigger than the triangle.',dur:2600,draw(t){clear();axes(['u','v']);tri();
+   const e=Math.min(1,t*1.3),bx=LO+(cx-LO)*e,by=LO+(cy-LO)*e;box(bx,by);corner(bx,by);}},
+ {title:'3. Only the overlap matters',text:'Outside the triangle \\(f=0\\), so that part of the box adds <b>nothing</b>. Only the <b>red overlap</b> of box and triangle counts. That red piece is what we integrate: \\(u\\) from \\(0\\) to \\(x\\), and \\(v\\) from \\(u\\) up to \\(y\\).',dur:2600,draw(t){clear();axes(['u','v']);
+   const e=Math.min(1,t*1.5);box(cx,cy,1-0.7*e);tri();ctx.globalAlpha=e;ov(cx,cy);ctx.globalAlpha=1;corner(cx,cy);
+   if(t>0.7){label('counts',0.17,0.6,19,'center','#fff',true);label('adds nothing (f = 0)',-0.05,-0.25,16,'center','#ffcf5a',true);}}},
+ {title:'4. Move the corner: five regions',text:'Where the corner sits decides the shape of the red overlap, so the plane splits into <b>five regions</b>, each with its own formula. Here the picture shows where the <b>corner</b> \\((x,y)\\) is.',dur:5000,regions:true,draw(t){clear();
+   const k=Math.min(5,Math.floor(t*5.2)+1);for(let r=1;r<=k;r++)poly(R[r].poly,FILL[r],COL.grid,1.2);axes(['x','y']);for(let r=1;r<=k;r++)badge(r,R[r].lab[0],R[r].lab[1]);
+   ul.querySelectorAll('li').forEach(li=>{const r=+li.dataset.r;li.classList.toggle('on',r<=k);li.classList.toggle('cur',r===k);});}},
+ {title:'5. The limits in each region',text:'For each region, the red overlap tells us the limits. A thin <b>vertical strip</b> shows where \\(v\\) runs; the bottom arrow shows where \\(u\\) runs.',dur:15000,limits:true,draw(t){clear();const r=Math.min(5,Math.floor(t*5)+1);const [x,y]=R[r].ex;
+   poly(R[r].poly,FILL[r]);axes(['u','v']);box(x,y,0.45);tri();ov(x,y);corner(x,y);limits(r,x,y);badge(r,1.25,-0.3);
+   ulL.querySelectorAll('li').forEach(li=>li.classList.toggle('cur',+li.dataset.r===r));}},
+ {title:'6. Your turn: drag the corner',text:'Drag the white dot anywhere. The background colour shows which region the corner is in; watch the red overlap and the limits change, and read \\(F(x,y)\\) below.',dur:0,regions:true,live:true,draw(){clear();const r=region(cx,cy);
+   poly(R[r].poly,FILL[r]);axes(['u','v']);box(cx,cy,0.5);tri();ov(cx,cy);corner(cx,cy);limits(r,cx,cy);
+   ul.querySelectorAll('li').forEach(li=>{const k=+li.dataset.r;li.classList.add('on');li.classList.toggle('cur',k===r);});
+   document.getElementById('aLive').innerHTML=`<span class="sw" style="vertical-align:middle;margin-right:8px;background:${SOLID[r]}">${r}</span>${K('(x,y)=('+cx.toFixed(2)+',\\ '+cy.toFixed(2)+')')}<br>${LIM[r]?K('F(x,y)='+intTeX(r))+'<br>':''}${K(R[r].F)} \\(\\;=\\;\\) <b>${Fv(cx,cy).toFixed(4)}</b>`;TEX(document.getElementById('aLive'));}}];
+[2,3,4,5].forEach((r,n)=>STAGES.push({title:(7+n)+'. '+DER[r][0],text:'',deriv:r,dur:6500,draw(t){clear();const [x,y]=R[r].ex;
+   poly(R[r].poly,FILL[r]);axes(['u','v']);box(x,y,0.45);tri();ov(x,y);corner(x,y);limits(r,x,y,t<0.6?0.06+0.88*(t/0.6):0.45);badge(r,1.25,-0.3);
+   const k=Math.floor(t*6);document.querySelectorAll('#aDeriv .dl').forEach((d,i)=>d.classList.toggle('show',i<=k));}}));
+let st=0,t0=0,playing=false,raf=null;const pb=document.getElementById('aPlay');
+function stop(){playing=false;pb.textContent='▶ Play';}
+function show(i){st=Math.max(0,Math.min(STAGES.length-1,i));const s=STAGES[st];
+ const at=document.getElementById('aTitle');at.innerHTML=s.title;TEX(at);const tx=document.getElementById('aText');tx.innerHTML=s.text;TEX(tx);document.getElementById('aStage').textContent='Step '+(st+1)+' of '+STAGES.length;
+ ul.classList.toggle('hidden',!s.regions);ulL.classList.toggle('hidden',!s.limits);document.getElementById('aRule').classList.toggle('hidden',!s.limits);document.getElementById('aLive').classList.toggle('hidden',!s.live);
+ const dv=document.getElementById('aDeriv');dv.classList.toggle('hidden',!s.deriv);
+ if(s.deriv){const d=DER[s.deriv];dv.innerHTML=`<div class="dl show"><span class="sw" style="vertical-align:middle;margin-right:8px;background:${SOLID[s.deriv]}">${s.deriv}</span>${K(R[s.deriv].cond)}</div>`+d[2].map((l,i)=>`<div class="dl${i===d[2].length-1?' ans':''}">${K('\\displaystyle '+l)}</div>`).join('')+`<div class="dl why2">${d[1]}</div>`;TEX(dv);}
+ if(!s.live){cx=0.45;cy=0.8;}
+ cancelAnimationFrame(raf);t0=performance.now();
+ const frame=now=>{const t=s.dur?Math.min(1,(now-t0)/s.dur):1;s.draw(t);if(t<1)raf=requestAnimationFrame(frame);else if(playing&&st<STAGES.length-1)setTimeout(()=>{if(playing)show(st+1);},1600);else if(playing)stop();};
+ raf=requestAnimationFrame(frame);}
+document.getElementById('aNext').onclick=()=>{stop();show(st+1);};
+document.getElementById('aBack').onclick=()=>{stop();show(st-1);};
+pb.onclick=()=>{if(playing){stop();return;}playing=true;pb.textContent='❚❚ Pause';show(st===STAGES.length-1?0:st);};
+function pos(e){const r=cv.getBoundingClientRect();return[iX((e.clientX-r.left)*S/r.width),iY((e.clientY-r.top)*S/r.height)];}
+function setC(e){const[u,v]=pos(e);cx=Math.max(LO+0.02,Math.min(HI-0.02,u));cy=Math.max(LO+0.02,Math.min(HI-0.02,v));STAGES[st].draw(1);}
+cv.addEventListener('pointerdown',e=>{if(!STAGES[st].live)return;dragging=true;cv.setPointerCapture(e.pointerId);setC(e);});
+cv.addEventListener('pointermove',e=>{if(dragging)setC(e);});
+cv.addEventListener('pointerup',()=>dragging=false);
+TEX(document.querySelector('.titlebar'));TEX(document.querySelector('.key'));TEX(document.getElementById('aRule'));
+const go=()=>show(0);(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go);
+});
+</script>
+</body></html>
