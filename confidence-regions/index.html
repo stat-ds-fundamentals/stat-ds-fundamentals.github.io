@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catch the Pair: Confidence Regions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{--board:#1d3f27;--board2:#234a2f;--frame:#6fb3b8;--chalk:#f4f1e6;--soft:#cfe0d3;--orange:#f6a623;--teal:#6fb3b8;--ink:#1d1d1f}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.6 "Nunito",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+ background-color:#eef0ef;}
+.lamps{display:flex;justify-content:space-around;max-width:1100px;margin:0 auto;height:34px}
+.lamps span{display:block;width:150px;height:14px;margin-top:20px;background:#5a3a2a;border-radius:8px 8px 3px 3px;box-shadow:0 5px 0 var(--orange);position:relative}
+.lamps span::before{content:"";position:absolute;left:50%;top:-20px;width:5px;height:20px;background:#5a3a2a;transform:translateX(-50%)}
+main{max-width:1100px;margin:0 auto;padding:12px 20px 30px}
+.titlebar{text-align:center;margin:10px auto 6px;background:rgba(238,240,239,.92);border-radius:14px;padding:6px 18px 8px;max-width:760px}
+h1{font-family:"Kalam",cursive;font-weight:700;color:var(--orange);font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.05;margin:0;text-shadow:0 2px 0 rgba(0,0,0,.08)}
+.sub{font-weight:700;color:#244d36;font-size:1.1rem;margin:4px 0 0}
+.board{background:radial-gradient(ellipse at 30% 20%,var(--board2),var(--board) 70%);border:14px solid var(--frame);border-radius:6px;box-shadow:0 8px 0 rgba(0,0,0,.08),inset 0 0 60px rgba(0,0,0,.35);padding:18px 20px 20px;margin:16px 0;color:var(--chalk)}
+.ledge{height:12px;background:var(--frame);margin:-16px 20px 10px;border-radius:0 0 6px 6px;position:relative}
+.ledge::before,.ledge::after{content:"";position:absolute;top:-4px;height:6px;border-radius:3px}
+.ledge::before{left:18%;width:60px;background:var(--orange)}
+.ledge::after{right:20%;width:38px;background:#fff;box-shadow:-48px 0 0 #fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:700 1rem "Kalam",cursive;padding:5px 16px;border-radius:8px;border:2px solid var(--orange);background:var(--orange);color:#1d3f27;cursor:pointer}
+button.ghost{background:transparent;color:var(--orange)}
+button:hover{filter:brightness(1.08)}
+.status{font-family:"Kalam",cursive;color:var(--soft)}
+.hidden{display:none!important}
+.animwrap{display:grid;grid-template-columns:minmax(0,560px) 1fr;gap:20px;align-items:start;margin-top:10px}
+@media(max-width:860px){.animwrap{grid-template-columns:1fr}}
+#scv,#pcv,#zcv{width:100%;max-width:560px;border:2px dashed rgba(244,241,230,.25);border-radius:6px;touch-action:none;display:block}
+.atitle{font-family:"Kalam",cursive;font-weight:700;font-size:1.55rem;color:var(--orange);line-height:1.2;margin-bottom:6px}
+#aText{color:var(--chalk)}
+#aText b{color:#fff}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:.88rem;color:var(--soft);margin-top:8px}
+.key .k::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;background:var(--c)}
+.aregs,.lims{list-style:none;padding:0;margin:10px 0 0;font-size:.95rem}
+.aregs li,.lims li{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;margin:5px 0;opacity:.3;transition:opacity .3s,box-shadow .3s}
+.aregs li.on{opacity:1}
+.aregs li.cur,.lims li.cur{opacity:1;box-shadow:0 0 0 2px var(--orange) inset;background:rgba(255,255,255,.05)}
+.sw{flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:2px solid var(--chalk);display:inline-flex;align-items:center;justify-content:center;font:700 .95rem "Kalam",cursive;color:#1d3f27}
+.alive,.rule,.why2{margin-top:10px;padding:10px 12px;border:1.5px dashed rgba(244,241,230,.45);border-radius:8px;font-size:.95rem}
+.deriv{margin-top:6px}
+.deriv .dl{opacity:0;transform:translateY(4px);transition:opacity .5s,transform .5s;padding:3px 0}
+.deriv .dl.show{opacity:1;transform:none}
+.deriv .ans{border-top:1.5px dashed rgba(244,241,230,.45);margin-top:4px;padding-top:6px;color:var(--orange)}
+.katex{font-size:1.08em;color:inherit}
+.footer{height:46px;background:linear-gradient(var(--orange) 0 40%,var(--teal) 40% 100%);margin-top:10px}
+small.note{color:var(--soft)}
+
+h2.sec{font-family:"Kalam",cursive;color:#244d36;font-size:1.7rem;margin:26px 0 0;text-align:center;background:rgba(238,240,239,.92);border-radius:12px;max-width:420px;margin-left:auto;margin-right:auto;padding:2px 10px}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 18px;align-items:end}
+.cgrp label{display:block;font-size:.92rem;color:var(--soft)}
+.cgrp.dim{opacity:.35;pointer-events:none}
+select{font:600 .95rem "Nunito",sans-serif;background:#123020;color:var(--chalk);border:1.5px solid var(--orange);border-radius:8px;padding:5px 8px;width:100%}
+input[type=range]{width:100%;accent-color:#f6a623}
+.labgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.labgrid2{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;margin-top:12px;align-items:start}
+@media(max-width:860px){.labgrid,.labgrid2{grid-template-columns:1fr}}
+#pcv,#zcv{max-width:460px}
+.ptitle{font-family:"Kalam",cursive;font-weight:700;color:var(--orange);font-size:1.1rem;margin-bottom:4px}
+table.cov{width:100%;border-collapse:collapse;font-size:.95rem}
+table.cov th{font-family:"Kalam",cursive;color:var(--orange);text-align:left;font-weight:700;border-bottom:1.5px dashed rgba(244,241,230,.45);padding:4px 6px}
+table.cov td{white-space:nowrap;padding:5px 6px;border-bottom:1px dashed rgba(244,241,230,.18);vertical-align:middle}
+.bar{display:inline-block;position:relative;width:110px;height:12px;background:rgba(244,241,230,.15);border-radius:6px;overflow:visible;margin-right:8px;vertical-align:middle}
+.bar i{display:block;height:100%;background:var(--orange);border-radius:6px}
+.bar .tick{position:absolute;top:-4px;width:2px;height:20px;background:#fff;text-decoration:none}
+.ok{color:#9be37a;font-weight:700}.no{color:#ff8a8a;font-weight:700}
+.tip{margin-top:12px;padding:10px 12px;border-radius:8px;background:rgba(246,166,35,.12);border-left:4px solid var(--orange)}
+.qa .q{margin:10px 0 16px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.opts button{font:600 .95rem "Nunito",sans-serif;background:transparent;color:var(--chalk);border:1.5px solid rgba(244,241,230,.5)}
+.opts button.sel{border-color:var(--orange);color:var(--orange)}
+.fb{margin-top:6px;font-weight:700}.fb.ok{color:#9be37a}.fb.no{color:#ff8a8a}
+ul.shapes{margin:6px 0 6px 0;padding-left:18px}
+.vrow{display:flex;align-items:center;margin:10px 0 14px}
+.vbtn{position:relative;overflow:hidden;font:700 1.08rem "Kalam",cursive;display:inline-flex;align-items:center;gap:10px;padding:8px 20px 8px 8px;border-radius:30px;border:none;background:var(--orange);color:#1d3f27;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35),0 0 0 0 rgba(246,166,35,.6);animation:vpulse 2.2s infinite;min-height:44px}
+.vbtn .ic{flex:none;width:30px;height:30px;border-radius:50%;background:#1d3f27;color:var(--orange);display:grid;place-items:center;font:700 .9rem "Nunito",sans-serif}
+.vbtn .vl{position:relative}
+.vbtn .vt{position:relative;font:700 .85rem "Nunito",sans-serif;opacity:.85}
+.vbtn .vp{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35)}
+.vbtn.on{background:#ffd56b;animation:none}
+.vbtn.heard{animation:none}
+.vbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@keyframes vpulse{0%{box-shadow:0 3px 0 rgba(0,0,0,.35),0 0 0 0 rgba(246,166,35,.55)}70%{box-shadow:0 3px 0 rgba(0,0,0,.35),0 0 0 12px rgba(246,166,35,0)}100%{box-shadow:0 3px 0 rgba(0,0,0,.35),0 0 0 0 rgba(246,166,35,0)}}
+#sVoice{margin-left:4px}
+@media(max-width:600px){.vbtn{font-size:1rem;width:100%;justify-content:flex-start}.vrow{margin:8px 0 12px}#sVoiceWrap{flex-basis:100%;order:-1}#sVoice{margin-left:0}}
+</style></head><body>
+<div class="lamps"><span></span><span></span><span></span></div>
+<main>
+<div class="titlebar"><h1>Catch the Pair!</h1>
+<p class="sub">From two confidence intervals to one confidence region, for two parameters at once</p></div>
+
+<h2 class="sec">Part 1 &middot; The story</h2>
+<div class="board">
+<div class="vrow "><button class="vbtn" data-audio="page-1"><span class="vp"></span><span class="ic">▶</span><span class="vl">🎧 Start here: the two parts</span><span class="vt"></span></button></div>
+<div class="row">
+<button class="ghost" id="sBack">◀ Back</button><button id="sPlay">▶ Play</button><button class="ghost" id="sNext">Next ▶</button>
+<span id="sVoiceWrap"><button class="vbtn" id="sVoice" data-audio="step-0"><span class="vp"></span><span class="ic">▶</span><span class="vl">🎧 Listen: step <b id="sVn">0</b></span><span class="vt"></span></button></span>
+<span class="status" id="sStage"></span>
+</div>
+<div class="animwrap">
+<div><canvas id="scv" aria-label="Story: from intervals to regions"></canvas>
+<div class="key" id="sKey"></div></div>
+<div>
+<div id="sTitle" class="atitle"></div>
+<div id="sText"></div>
+<div id="sBox" class="alive hidden"></div>
+</div>
+</div>
+</div>
+<div class="ledge"></div>
+
+<h2 class="sec">Part 2 &middot; Now you try</h2>
+<div class="board">
+<div class="vrow "><button class="vbtn" data-audio="page-2"><span class="vp"></span><span class="ic">▶</span><span class="vl">🎧 Generating the data</span><span class="vt"></span></button></div>
+<div class="ctrls">
+<div class="cgrp"><label>Model</label>
+<select id="model">
+<option value="cauchy">Cauchy(θ, σ): θ = 4, σ = 2</option>
+<option value="normal">Normal(μ, σ): μ = 10, σ = 2</option>
+<option value="bvn">Bivariate normal means (μ₁, μ₂) = (60, 65)</option>
+</select></div>
+<div class="cgrp"><label>Sample size \(n\): <b id="nVal"></b></label><input type="range" id="nSl" min="0" max="5" step="1"></div>
+<div class="cgrp" id="rhoGrp"><label>Correlation \(\rho\): <b id="rhoVal"></b></label><input type="range" id="rhoSl" min="-0.9" max="0.9" step="0.1" value="0.8"></div>
+<div class="cgrp"><label>Confidence level</label>
+<select id="alpha"><option value="0.10">90%</option><option value="0.05" selected>95%</option><option value="0.01">99%</option></select></div>
+<div class="cgrp"><label>Show</label>
+<select id="show"><option value="both">rectangles and regions</option><option value="rect">rectangles only</option><option value="ell">regions only</option></select></div>
+</div>
+<div class="row" style="margin-top:10px">
+<button id="b1">+1 sample</button><button id="b100">+100 samples</button><button id="b1000">+1000 samples</button><button class="ghost" id="bReset">Reset</button>
+<span class="status" id="busy"></span>
+</div>
+<div class="vrow "><button class="vbtn" data-audio="page-3"><span class="vp"></span><span class="ic">▶</span><span class="vl">🎧 The two pictures</span><span class="vt"></span></button></div>
+<div class="labgrid">
+<div><div class="ptitle">The parameter plane (last 40 samples)</div><canvas id="pcv"></canvas></div>
+<div><div class="ptitle">Standardized errors \((Z_1, Z_2)\) of all samples</div><canvas id="zcv"></canvas></div>
+</div>
+<div class="vrow "><button class="vbtn" data-audio="page-4"><span class="vp"></span><span class="ic">▶</span><span class="vl">🎧 Coverage time</span><span class="vt"></span></button></div>
+<div class="labgrid2">
+<div id="last" class="alive"></div>
+<div>
+<table class="cov">
+<thead><tr><th>Shape</th><th>caught</th><th>coverage</th><th>promised</th></tr></thead>
+<tbody>
+<tr><td id="l1">interval 1</td><td id="c1">–</td><td><div class="bar"><i id="g1"></i><s class="tick" id="t1"></s></div><span id="p1">–</span></td><td id="q1"></td></tr>
+<tr><td id="l2">interval 2</td><td id="c2">–</td><td><div class="bar"><i id="g2"></i><s class="tick" id="t2"></s></div><span id="p2">–</span></td><td id="q2"></td></tr>
+<tr><td>rectangle</td><td id="c3">–</td><td><div class="bar"><i id="g3"></i><s class="tick" id="t3"></s></div><span id="p3">–</span></td><td id="q3"></td></tr>
+<tr><td id="l4">circle</td><td id="c4">–</td><td><div class="bar"><i id="g4"></i><s class="tick" id="t4"></s></div><span id="p4">–</span></td><td id="q4"></td></tr>
+</tbody></table>
+<small class="note">The white tick on each bar marks the promised level \(1-\alpha\).</small>
+</div>
+</div>
+<div class="tip" id="tip"></div>
+</div>
+<div class="ledge"></div>
+
+<h2 class="sec">Check yourself</h2>
+<div class="board qa">
+<div class="q"><b>1.</b> Two \(95\%\) intervals are independent. What is the coverage of the rectangle they make?
+<div class="opts" data-q="1"><button data-v="a">exactly 95%</button><button data-v="b">about 90%</button><button data-v="c">about 99%</button></div><div class="fb" id="fb1"></div></div>
+<div class="q"><b>2.</b> Why is the cut-off for the circle \(5.991\) and not \(1.96^2 = 3.841\)?
+<div class="opts" data-q="2"><button data-v="a">because \(Z_1^2+Z_2^2\sim\chi^2_2\)</button><button data-v="b">because \(n\) is large</button><button data-v="c">because \(\sigma\) is estimated</button></div><div class="fb" id="fb2"></div></div>
+<div class="q"><b>3.</b> For the normal model, why is the ellipse wider along \(\mu\) than along \(\sigma\)?
+<div class="opts" data-q="3"><button data-v="a">\(\widehat{\mu}\) is biased</button><button data-v="b">the sample has twice as much information about \(\sigma\)</button><button data-v="c">\(\mu\) is larger than \(\sigma\)</button></div><div class="fb" id="fb3"></div></div>
+</div>
+</main>
+
+
+<script>
+window.addEventListener('DOMContentLoaded',function(){
+const TEX=el=>{if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});};
+const K=s=>window.katex?katex.renderToString(s,{throwOnError:false}):'\\('+s+'\\)';
+const FONT='"Kalam", cursive';
+const C={chalk:'#f4f1e6',grid:'rgba(244,241,230,0.5)',faint:'rgba(244,241,230,0.38)',orange:'#f6a623',blue:'#9cc8f2',red:'#ff6b6b',yellow:'#ffe066',green:'#8cd278'};
+/* ---------------- random numbers ---------------- */
+let spare=null;
+function rnorm(){if(spare!==null){const s=spare;spare=null;return s;}let u=0,v=0;while(u===0)u=Math.random();v=Math.random();const r=Math.sqrt(-2*Math.log(u));spare=r*Math.sin(2*Math.PI*v);return r*Math.cos(2*Math.PI*v);}
+function median(a){const b=Float64Array.from(a).sort();const m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2;}
+function quant(b,p){const i=(b.length-1)*p,lo=Math.floor(i);return b[lo]+(b[Math.min(lo+1,b.length-1)]-b[lo])*(i-lo);}
+function cauchyMLE(x){const n=x.length;const s=Float64Array.from(x).sort();let th=median(x),sg=Math.max(1e-3,(quant(s,0.75)-quant(s,0.25))/2);
+ for(let it=0;it<500;it++){let sw=0,swx=0;for(let i=0;i<n;i++){const d=(x[i]-th)/sg;const w=2/(1+d*d);sw+=w;swx+=w*x[i];}const th2=swx/sw;let ss=0;for(let i=0;i<n;i++){const d=(x[i]-th2)/sg;const w=2/(1+d*d);ss+=w*(x[i]-th2)*(x[i]-th2);}const sg2=Math.sqrt(ss/n);
+  const done=Math.abs(th2-th)<1e-9&&Math.abs(sg2-sg)<1e-9;th=th2;sg=sg2;if(done)break;}
+ return [th,sg];}
+/* ---------------- models ---------------- */
+const M={
+ cauchy:{p:['θ','σ'],tex:['\\theta','\\sigma'],tr:[4,2],ns:[20,50,100,200,500,1000],nd:4,reg:'circle',
+  name:'Cauchy(θ, σ)',
+  seT(n){const s=2*Math.sqrt(2/n);return[s,s];},
+  sim(n){const x=new Float64Array(n);for(let i=0;i<n;i++)x[i]=4+2*Math.tan(Math.PI*(Math.random()-0.5));const [a,b]=cauchyMLE(x);const s=Math.sqrt(2/n)*b;return{e:[a,b],se:[s,s],cor:0};},
+  tip:'Both MLEs have the same standard error \\(\\widehat{\\sigma}\\sqrt{2/n}\\) and are asymptotically independent, so the region is a <b>circle</b>. Try a small \\(n\\): the rectangle drops to about 90%, the circle stays near 95%.'},
+ normal:{p:['μ','σ'],tex:['\\mu','\\sigma'],tr:[10,2],ns:[20,50,100,200,500,1000],nd:3,reg:'ellipse',
+  name:'Normal(μ, σ)',
+  seT(n){return[2/Math.sqrt(n),2/Math.sqrt(2*n)];},
+  sim(n){let s1=0;const x=new Float64Array(n);for(let i=0;i<n;i++){x[i]=10+2*rnorm();s1+=x[i];}const m=s1/n;let ss=0;for(let i=0;i<n;i++)ss+=(x[i]-m)*(x[i]-m);const sh=Math.sqrt(ss/n);return{e:[m,sh],se:[sh/Math.sqrt(n),sh/Math.sqrt(2*n)],cor:0};},
+  tip:'The data carry twice as much information about \\(\\sigma\\) as about \\(\\mu\\): the standard errors are \\(\\widehat{\\sigma}/\\sqrt{n}\\) and \\(\\widehat{\\sigma}/\\sqrt{2n}\\). The region is an <b>ellipse</b>, wider along \\(\\mu\\). In the \\(Z\\)-plane, after standardizing, it becomes a circle again.'},
+ bvn:{p:['μ₁','μ₂'],tex:['\\mu_1','\\mu_2'],tr:[60,65],ns:[10,25,50,100,200,500],nd:1,reg:'ellipse',
+  name:'Bivariate normal means',
+  seT(n){const s=10/Math.sqrt(n);return[s,s];},
+  sim(n,rho){const s=10/Math.sqrt(n);const z1=rnorm(),z2=rnorm();return{e:[60+s*z1,65+s*(rho*z1+Math.sqrt(1-rho*rho)*z2)],se:[s,s],cor:rho};},
+  tip:'The two sample means are correlated with \\(\\rho\\) (standard deviations \\(10\\) are known). The cloud <b>leans</b>, and so does the ellipse. Move \\(\\rho\\) to \\(0\\): the ellipse becomes a circle. Notice that the rectangle now covers <i>more</i> than 90%: correlated intervals tend to catch together.'}};
+function cutZ(al){return {0.10:1.6449,0.05:1.9600,0.01:2.5758}[al];}
+function cutC(al){return -2*Math.log(al);}  // chi-square(2) quantile: exact
+function judge(mod,s,al){const tr=M[mod].tr,z=cutZ(al),c=cutC(al);const d1=(s.e[0]-tr[0])/s.se[0],d2=(s.e[1]-tr[1])/s.se[1];
+ const in1=Math.abs(d1)<=z,in2=Math.abs(d2)<=z;const r=s.cor;const q=(d1*d1-2*r*d1*d2+d2*d2)/(1-r*r);return{in1,in2,rect:in1&&in2,reg:q<=c};}
+function zcoord(mod,s,n){const tr=M[mod].tr,se=M[mod].seT(n);return[(s.e[0]-tr[0])/se[0],(s.e[1]-tr[1])/se[1]];}
+/* ---------------- drawing ---------------- */
+function View(cv,S){const ctx=cv.getContext('2d');const D=Math.max(1,window.devicePixelRatio||1);cv.width=S*D;cv.height=S*D;ctx.scale(D,D);
+ const V={ctx,S,P:46,r:[0,1,0,1]};
+ V.set=(xlo,xhi,ylo,yhi)=>{V.r=[xlo,xhi,ylo,yhi];};
+ V.X=u=>V.P+(u-V.r[0])/(V.r[1]-V.r[0])*(S-1.6*V.P);V.Y=v=>S-V.P-(v-V.r[2])/(V.r[3]-V.r[2])*(S-1.6*V.P);
+ V.cl=false;V.clear=()=>{if(V.cl){ctx.restore();V.cl=false;}ctx.clearRect(0,0,S,S);};
+ V.clip=()=>{const [x0,x1,y0,y1]=V.r;ctx.save();ctx.beginPath();ctx.rect(V.X(x0),V.Y(y1),V.X(x1)-V.X(x0),V.Y(y0)-V.Y(y1));ctx.clip();V.cl=true;};
+ V.unclip=()=>{if(V.cl){ctx.restore();V.cl=false;}};
+ V.line=(a,b,col,w,dash)=>{ctx.setLineDash(dash||[]);ctx.strokeStyle=col;ctx.lineWidth=w||1.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(V.X(a[0]),V.Y(a[1]));ctx.lineTo(V.X(b[0]),V.Y(b[1]));ctx.stroke();ctx.setLineDash([]);};
+ V.poly=(P,fill,stroke,w,dash)=>{ctx.setLineDash(dash||[]);ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(V.X(p[0]),V.Y(p[1])):ctx.moveTo(V.X(p[0]),V.Y(p[1])));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w||1.2;ctx.stroke();}ctx.setLineDash([]);};
+ V.rect=(x0,x1,y0,y1,fill,stroke,w,dash)=>V.poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],fill,stroke,w,dash);
+ V.ell=(cx,cy,a,b,rho,fill,stroke,w,dash)=>{const P=[];for(let k=0;k<=96;k++){const t=2*Math.PI*k/96,u=Math.cos(t),v=Math.sin(t);P.push([cx+a*u,cy+b*(rho*u+Math.sqrt(1-rho*rho)*v)]);}V.poly(P,fill,stroke,w,dash);};
+ V.dot=(x,y,r,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(V.X(x),V.Y(y),r,0,7);ctx.fill();};
+ V.star=(x,y)=>{const cx=V.X(x),cy=V.Y(y);ctx.fillStyle=C.yellow;ctx.strokeStyle='#1d3f27';ctx.lineWidth=1.5;ctx.beginPath();for(let k=0;k<10;k++){const r=k%2?4.5:11,a=-Math.PI/2+k*Math.PI/5;ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}ctx.closePath();ctx.fill();ctx.stroke();};
+ V.text=(t,x,y,size,col,align,base)=>{ctx.fillStyle=col||C.chalk;ctx.font='700 '+(size||15)+'px '+FONT;ctx.textAlign=align||'center';ctx.textBaseline=base||'middle';ctx.fillText(t,V.X(x),V.Y(y));};
+ V.label=(t,px,py,size,col,align)=>{ctx.fillStyle=col||C.chalk;ctx.font='700 '+(size||15)+'px '+FONT;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(t,px,py);};
+ V.labelBox=(t,px,py,size)=>{ctx.font='700 '+size+'px '+FONT;const w=ctx.measureText(t).width,h=size*1.4;ctx.fillStyle='rgba(12,28,18,0.92)';ctx.strokeStyle=C.orange;ctx.lineWidth=2;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(px-8,py-h/2,w+16,h,7);else ctx.rect(px-8,py-h/2,w+16,h);ctx.fill();ctx.stroke();ctx.fillStyle='#ffe9a8';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,px,py+1);};
+ V.axes=(lx,ly,nt)=>{const [x0,x1,y0,y1]=V.r;ctx.strokeStyle=C.grid;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(V.X(x0),V.Y(y0));ctx.lineTo(V.X(x1),V.Y(y0));ctx.moveTo(V.X(x0),V.Y(y0));ctx.lineTo(V.X(x0),V.Y(y1));ctx.stroke();
+  ctx.fillStyle=C.grid;ctx.font='13px '+FONT;const tick=(lo,hi)=>{const st=nice((hi-lo)/(nt||4));const a=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)a.push(+v.toFixed(6));return a;};
+  ctx.textAlign='center';ctx.textBaseline='top';tick(x0,x1).forEach(v=>ctx.fillText(fmt(v),V.X(v),V.Y(y0)+5));ctx.textAlign='right';ctx.textBaseline='middle';tick(y0,y1).forEach(v=>ctx.fillText(fmt(v),V.X(x0)-6,V.Y(v)));
+  ctx.font='italic 700 19px "Times New Roman",serif';ctx.fillStyle=C.chalk;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(lx,V.X((x0+x1)/2),S-8);ctx.save();ctx.translate(14,V.Y((y0+y1)/2));ctx.rotate(-Math.PI/2);ctx.textBaseline='middle';ctx.fillText(ly,0,0);ctx.restore();};
+ return V;}
+function nice(x){const p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;return (f<1.5?1:f<3?2:f<7?5:10)*p;}
+function fmt(v){return Math.abs(v)<1e-9?'0':(Math.abs(v)>=10?v.toFixed(0):+v.toFixed(2)+'');}
+/* ---------------- STORY ---------------- */
+const scv=document.getElementById('scv'),SV=View(scv,520);
+const story={ready:false,S:[],Z:[]};
+const N0=500;
+function prepStory(done){let i=0;const tot=2000;const step=()=>{const t0=performance.now();while(i<tot&&performance.now()-t0<25){const s=M.cauchy.sim(N0);s.j=judge('cauchy',s,0.05);story.S.push(s);story.Z.push(zcoord('cauchy',s,N0));i++;}
+  document.getElementById('sStage').textContent=i<tot?('Preparing samples… '+Math.round(100*i/tot)+'%'):'';if(i<tot)setTimeout(step,0);else{story.ready=true;done();}};step();}
+function paramFrame(V,mod,n,lab){const tr=M[mod].tr,se=M[mod].seT(n);const h=4.3*Math.max(se[0],se[1]);V.set(tr[0]-h,tr[0]+h,tr[1]-h,tr[1]+h);V.axes(lab[0],lab[1],4);V.clip();}
+function drawRect(V,s,al,emph){const z=cutZ(al);const j=judge(s.mod||'cauchy',s,al);const x0=s.e[0]-z*s.se[0],x1=s.e[0]+z*s.se[0],y0=s.e[1]-z*s.se[1],y1=s.e[1]+z*s.se[1];
+ if(j.rect)V.rect(x0,x1,y0,y1,emph?'rgba(244,241,230,0.12)':null,C.faint,1.1);else V.rect(x0,x1,y0,y1,null,C.orange,2.4,[7,5]);}
+function drawReg(V,s,al){const c=Math.sqrt(cutC(al));const j=judge(s.mod||'cauchy',s,al);
+ if(j.reg)V.ell(s.e[0],s.e[1],c*s.se[0],c*s.se[1],s.cor,null,'rgba(156,200,242,0.75)',1.2);else V.ell(s.e[0],s.e[1],c*s.se[0],c*s.se[1],s.cor,null,C.red,2.6,[7,5]);}
+function zFrame(V){V.set(-3.6,3.6,-3.6,3.6);V.axes('Z₁','Z₂',4);V.clip();}
+const KEYS={
+ one:'<span class="k" style="--c:#ffe066">true point \\((4,2)\\)</span><span class="k" style="--c:#f4f1e6">MLE \\((\\widehat\\theta,\\widehat\\sigma)\\)</span>',
+ rect:'<span class="k" style="--c:#f4f1e6">rectangle catches</span><span class="k" style="--c:#f6a623">rectangle misses (dashed)</span><span class="k" style="--c:#ffe066">true point</span>',
+ z:'<span class="k" style="--c:#f4f1e6">one dot = one sample</span><span class="k" style="--c:#f6a623">square \\(|Z_1|,|Z_2|\\le 1.96\\)</span><span class="k" style="--c:#9cc8f2">circle \\(Z_1^2+Z_2^2\\le 5.991\\)</span>',
+ chi:'<span class="k" style="--c:#9cc8f2">\\(D\\le 5.991\\) (95%)</span><span class="k" style="--c:#f4f1e6">\\(D>5.991\\)</span><span class="k" style="--c:#ffe066">\\(\\chi^2_2\\) density</span>',
+ close:'<span class="k" style="--c:#f4f1e6">centre = MLE, arrow = radius</span><span class="k" style="--c:#ffe066">dashed = distance to the true point</span>',
+ why:'<span class="k" style="--c:#ffe066">the true point (known only in a simulation)</span><span class="k" style="--c:#9cc8f2">95% regions</span><span class="k" style="--c:#ff6b6b">misses (dashed)</span>',
+ circ:'<span class="k" style="--c:#9cc8f2">circle catches</span><span class="k" style="--c:#ff6b6b">circle misses (dashed)</span><span class="k" style="--c:#ffe066">true point</span>'};
+function fracIn(f){let k=0;story.Z.forEach(z=>{if(f(z))k++;});return k/story.Z.length;}
+const STAGES=[
+ {title:'0. Why am I even studying this?',key:null,text:()=>`Imagine a weather app that is right \\(95\\%\\) of the time about <b>rain</b>, and right \\(95\\%\\) of the time about <b>wind</b>. How often is it right about <b>both</b>, on the same day?<br><br>Statistics has the same puzzle. A model with <b>two</b> unknown parameters gets two \\(95\\%\\) intervals, one for each. Each one keeps its promise on its own. But if we use them <b>together</b>, how often are we right about both?<br><br><b>Make your guess</b> before you press <i>Next</i>:<div class="opts" id="g0"><button data-v="99">more than 95%</button><button data-v="95">exactly 95%</button><button data-v="90">less than 95%</button></div><div class="fb" id="g0fb"></div>We cannot answer this from real data, because in real life we never know the true values. So we will build a small world where we <i>do</i> know them, and watch what happens.`,
+  dur:4200,draw(t){const V=SV,ctx=V.ctx,S=V.S;V.clear();
+   const bar=(y,label,p,col)=>{const w=Math.min(1,p)*300;ctx.fillStyle='rgba(244,241,230,0.12)';ctx.fillRect(60,y,300,26);ctx.fillStyle=col;ctx.fillRect(60,y,w,26);V.label(label,60,y-16,17,C.chalk,'left');};
+   const a=Math.min(1,t*2.2),b=Math.min(1,Math.max(0,t*2.2-0.6));
+   bar(110,'interval for parameter 1',0.95*a,C.orange);if(a>=1)V.label('95% ✓',372,123,20,C.green,'left');
+   bar(210,'interval for parameter 2',0.95*b,C.orange);if(b>=1)V.label('95% ✓',372,223,20,C.green,'left');
+   if(t>0.7){ctx.setLineDash([8,6]);ctx.strokeStyle=C.yellow;ctx.lineWidth=2.5;ctx.strokeRect(60,320,300,26);ctx.setLineDash([]);V.label('both at the same time',60,304,17,C.yellow,'left');
+    const pulse=1+0.08*Math.sin(performance.now()/180);ctx.save();ctx.translate(410,333);ctx.scale(pulse,pulse);ctx.fillStyle=C.yellow;ctx.font='700 46px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',0,0);ctx.restore();}
+   if(t>0.9)V.label('rain ✓   wind ✓   both … ?',60,430,18,C.soft||'#cfe0d3','left');
+   if(t>=1&&st===0)raf=requestAnimationFrame(()=>STAGES[0].draw(1));}},
+ {title:'1. One sample, two intervals',key:'one',text:()=>{const s=story.S[0],z=1.96;return `We draw one sample of size \\(n=500\\) from Cauchy\\((\\theta=4,\\sigma=2)\\) and compute the MLE \\((\\widehat\\theta,\\widehat\\sigma)=(${s.e[0].toFixed(2)},\\ ${s.e[1].toFixed(2)})\\). Each parameter gets its own \\(95\\%\\) interval, estimate \\(\\pm\\,1.96\\times\\) standard error:<br>${K('\\text{CI}_n(\\theta)=('+(s.e[0]-z*s.se[0]).toFixed(2)+',\\ '+(s.e[0]+z*s.se[0]).toFixed(2)+'),\\quad \\text{CI}_n(\\sigma)=('+(s.e[1]-z*s.se[1]).toFixed(2)+',\\ '+(s.e[1]+z*s.se[1]).toFixed(2)+')')}<br>The \\(\\theta\\)-interval lies on the floor, the \\(\\sigma\\)-interval on the wall.`;},
+  dur:2600,draw(t){const V=SV,s=story.S[0],z=1.96;V.clear();paramFrame(V,'cauchy',N0,['θ','σ']);const [x0,x1,y0,y1]=V.r;const e=Math.min(1,t*1.4);
+   const a=s.e[0]-z*s.se[0],b=s.e[0]+z*s.se[0],c=s.e[1]-z*s.se[1],d=s.e[1]+z*s.se[1];
+   V.line([s.e[0]-(s.e[0]-a)*e,y0],[s.e[0]+(b-s.e[0])*e,y0],C.orange,7);V.line([x0,s.e[1]-(s.e[1]-c)*e],[x0,s.e[1]+(d-s.e[1])*e],C.orange,7);
+   V.line([s.e[0],y0],[s.e[0],s.e[1]],C.faint,1,[3,5]);V.line([x0,s.e[1]],[s.e[0],s.e[1]],C.faint,1,[3,5]);
+   V.dot(s.e[0],s.e[1],6,C.chalk);V.star(4,2);V.unclip();if(t>0.6){V.labelBox('CI(θ)',V.X(b)+10,V.Y(y0)-16,15);V.labelBox('CI(σ)',V.X(x0)+12,V.Y(d)-14,15);}}},
+ {title:'2. Two intervals make a rectangle',key:'rect',text:()=>{const s=story.S[0];return `Put the two intervals together and they fill a rectangle, \\(R_n=\\text{CI}_n(\\theta)\\times\\text{CI}_n(\\sigma)\\). It contains the true point \\((4,2)\\) <b>only if both</b> intervals catch. This one ${s.j.rect?'catches':'misses'}.`;},
+  dur:2200,draw(t){const V=SV,s=story.S[0],z=1.96;V.clear();paramFrame(V,'cauchy',N0,['θ','σ']);const [x0,,y0]=V.r;const a=s.e[0]-z*s.se[0],b=s.e[0]+z*s.se[0],c=s.e[1]-z*s.se[1],d=s.e[1]+z*s.se[1];
+   V.line([a,y0],[b,y0],C.orange,7);V.line([x0,c],[x0,d],C.orange,7);const e=Math.min(1,t*1.5);
+   V.line([a,y0],[a,y0+(d-y0)*e],C.chalk,1,[4,5]);V.line([b,y0],[b,y0+(d-y0)*e],C.chalk,1,[4,5]);V.line([x0,c],[x0+(b-x0)*e,c],C.chalk,1,[4,5]);V.line([x0,d],[x0+(b-x0)*e,d],C.chalk,1,[4,5]);
+   if(e>=1)V.rect(a,b,c,d,'rgba(246,166,35,0.25)',C.orange,2.4);V.dot(s.e[0],s.e[1],6,C.chalk);V.star(4,2);}},
+ {title:'3. Sixty samples, sixty rectangles',key:'rect',box:()=>`<b>Why did the coverage drop?</b> Let \\(A=\\{\\text{CI}_n(\\theta)\\ni\\theta\\}\\) and \\(B=\\{\\text{CI}_n(\\sigma)\\ni\\sigma\\}\\), each with probability about \\(0.95\\). The rectangle catches \\((\\theta,\\sigma)\\) only when <b>both</b> happen, so its coverage is \\(\\mathbb{P}(A\\cap B)\\). Since \\(\\widehat\\theta\\) and \\(\\widehat\\sigma\\) are asymptotically independent,\\[\\mathbb{P}(A\\cap B)\\approx\\mathbb{P}(A)\\,\\mathbb{P}(B)=0.95\\times0.95=0.9025.\\]So two \\(95\\%\\) intervals give at least about \\(90\\%\\), but not \\(95\\%\\).`,text:()=>{const k=story.S.slice(0,60).filter(s=>!s.j.rect).length;const cov=story.S.filter(s=>s.j.rect).length/story.S.length;return `Repeat with new samples. Each sample gives its own rectangle, built from <b>two \\(95\\%\\) intervals</b>, one for \\(\\theta\\) and one for \\(\\sigma\\). Dashed orange rectangles miss the true point: here <b>${k} of 60</b> miss. Over all ${story.S.length} samples, the rectangle caught the true point only <b>${(100*cov).toFixed(1)}%</b> of the time, not \\(95\\%\\)!`+(GUESS?(' <b>You guessed '+({99:'more than 95%',95:'exactly 95%',90:'less than 95%'}[GUESS])+(GUESS==='90'?': well done!':': surprised?')+'</b>'):'');},
+  dur:5200,draw(t){const V=SV;V.clear();paramFrame(V,'cauchy',N0,['θ','σ']);const k=Math.max(1,Math.round(60*Math.min(1,t*1.15)));for(let i=0;i<k;i++)drawRect(V,story.S[i],0.05);V.star(4,2);V.unclip();V.labelBox(k+' rectangles',V.X(V.r[0])+14,28,15);}},
+ {title:'4. Why only about 90%?',key:'z',text:()=>{const f=fracIn(z=>Math.abs(z[0])<=1.96&&Math.abs(z[1])<=1.96);return `Standardize each MLE: \\(Z_1=(\\widehat\\theta-\\theta)/\\text{SE}\\), \\(Z_2=(\\widehat\\sigma-\\sigma)/\\text{SE}\\). Every sample becomes one dot. The rectangle is the <b>square</b> \\(|Z_1|\\le1.96,\\ |Z_2|\\le1.96\\), and it holds <b>${(100*f).toFixed(1)}%</b> of the dots. Since the two estimators are independent, \\(\\mathbb{P}(A\\cap B)\\approx0.95\\times0.95=0.9025\\). The square's corners reach into empty space, while along the axes it leaves dots outside.`;},
+  dur:3800,draw(t){const V=SV;V.clear();zFrame(V);const k=Math.round(story.Z.length*Math.min(1,t*1.4));for(let i=0;i<k;i++){const z=story.Z[i];V.dot(z[0],z[1],1.8,'rgba(244,241,230,0.55)');}
+   if(t>0.7)V.rect(-1.96,1.96,-1.96,1.96,null,C.orange,2.6);}},
+ {title:'5. One question about the pair',key:'chi',box:()=>`<b>From two questions to one.</b> Standardize both estimates with their common standard error \\(\\sigma\\sqrt{2/n}\\):\\[Z_1=\\frac{\\widehat\\theta-\\theta}{\\sigma\\sqrt{2/n}},\\qquad Z_2=\\frac{\\widehat\\sigma-\\sigma}{\\sigma\\sqrt{2/n}}.\\]For large \\(n\\), \\(Z_1\\) and \\(Z_2\\) behave like two independent \\(\\mathcal{N}(0,1)\\). Instead of asking “is \\(|Z_1|\\le1.96\\)?” and “is \\(|Z_2|\\le1.96\\)?”, ask one question: how far is the dot \\((Z_1,Z_2)\\) from the origin?\\[Z_1^2+Z_2^2\\ \\sim\\ \\chi^2_2,\\qquad \\mathbb{P}\\left(Z_1^2+Z_2^2\\le 5.991\\right)=0.95,\\]where \\(5.991\\) is <code>qchisq(0.95, df = 2)</code>. It is the same \\(1.96\\) in disguise: with one parameter, \\(|Z|\\le1.96\\iff Z^2\\le1.96^2=3.841\\), the \\(95\\%\\) point of \\(\\chi^2_1\\).`,
+  text:()=>{const f=fracIn(z=>z[0]*z[0]+z[1]*z[1]<=5.991);return `For every sample we compute <b>one</b> number, the squared distance \\(D=Z_1^2+Z_2^2\\). The histogram shows \\(D\\) for all ${story.Z.length} samples, and the curve is the \\(\\chi^2_2\\) density \\(\\tfrac12 e^{-x/2}\\). They agree! To the left of \\(5.991\\) lie <b>${(100*f).toFixed(1)}%</b> of the samples.`;},
+  dur:4200,draw(t){const V=SV;V.clear();V.set(0,14,0,0.56);V.axes('D = Z₁² + Z₂²','density',4);V.clip();const w=0.5,nb=28,cnt=new Array(nb).fill(0);story.Z.forEach(z=>{const d=z[0]*z[0]+z[1]*z[1];const b=Math.floor(d/w);if(b<nb)cnt[b]++;});
+   const e=Math.min(1,t*1.6);for(let b=0;b<nb;b++){const h=cnt[b]/(story.Z.length*w)*e;const col=(b+1)*w<=5.991?'rgba(156,200,242,0.55)':'rgba(244,241,230,0.35)';V.rect(b*w,(b+1)*w,0,h,col,'rgba(29,63,39,0.9)',1);}
+   if(t>0.55){const P=[];for(let k=0;k<=140;k++){const x=k*0.1;P.push([x,0.5*Math.exp(-x/2)]);}V.ctx.beginPath();P.forEach((p,i)=>i?V.ctx.lineTo(V.X(p[0]),V.Y(p[1])):V.ctx.moveTo(V.X(p[0]),V.Y(p[1])));V.ctx.strokeStyle=C.yellow;V.ctx.lineWidth=3;V.ctx.stroke();}
+   if(t>0.8)V.line([5.991,0],[5.991,0.5],C.orange,3,[8,5]);V.unclip();if(t>0.8){V.labelBox('5.991',V.X(5.991)+8,V.Y(0.48),15);V.labelBox('χ²₂ density',V.X(1.3)+8,V.Y(0.52),14);}}},
+ {title:'6. A round cloud asks for a round region',key:'z',text:()=>{const f=fracIn(z=>z[0]*z[0]+z[1]*z[1]<=5.991);return `Back in the \\((Z_1,Z_2)\\) plane, \\(D\\le5.991\\) is a <b>circle</b> around the origin, a round region for a round cloud. The circle of radius \\(\\sqrt{5.991}=2.45\\) holds <b>${(100*f).toFixed(1)}%</b> of the dots.`;},
+  dur:3000,draw(t){const V=SV;V.clear();zFrame(V);story.Z.forEach(z=>V.dot(z[0],z[1],1.8,'rgba(244,241,230,0.55)'));V.rect(-1.96,1.96,-1.96,1.96,null,'rgba(246,166,35,0.6)',1.6,[6,5]);const r=Math.sqrt(5.991)*Math.min(1,t*1.4);V.ell(0,0,r,r,0,null,C.blue,2.8);}},
+ {title:'7. Back to (θ, σ): sixty circles',key:'circ',box:()=>`<b>Back to \\(\\theta\\) and \\(\\sigma\\).</b> Put \\(Z_1, Z_2\\) into \\(Z_1^2+Z_2^2\\le 5.991\\). Both terms share the denominator \\(2\\sigma^2/n\\), so\\[\\left(\\widehat\\theta-\\theta\\right)^2+\\left(\\widehat\\sigma-\\sigma\\right)^2\\ \\le\\ 5.991\\cdot\\frac{2\\sigma^2}{n}.\\]Replacing the unknown \\(\\sigma\\) on the right by \\(\\widehat\\sigma\\), this is a circle centred at the MLE with radius\\[r_n=\\sqrt{5.991}\\;\\widehat\\sigma\\sqrt{\\tfrac{2}{n}}.\\]`,text:()=>{const k=story.S.slice(0,60).filter(s=>!s.j.reg).length;const cov=story.S.filter(s=>s.j.reg).length/story.S.length;return `Turned back into \\(\\theta\\) and \\(\\sigma\\), the region is a circle around the MLE with radius \\(r_n=\\sqrt{2/n}\\;\\widehat\\sigma\\;\\sqrt{5.991}\\). For the same 60 samples, only <b>${k}</b> circles miss. Over all ${story.S.length} samples, the circle caught the true point <b>${(100*cov).toFixed(1)}%</b> of the time: the promise of \\(95\\%\\) is kept.`;},
+  dur:5200,draw(t){const V=SV;V.clear();paramFrame(V,'cauchy',N0,['θ','σ']);const k=Math.max(1,Math.round(60*Math.min(1,t*1.15)));for(let i=0;i<k;i++)drawReg(V,story.S[i],0.05);V.star(4,2);V.unclip();V.labelBox(k+' circles',V.X(V.r[0])+14,28,15);}},
+ {title:'8. The shape follows the cloud',key:null,text:()=>`The shape of the \\(95\\%\\) region copies the shape of the cloud of the two estimates, which is decided by two standard errors and one correlation \\(\\rho\\):<ul class="shapes"><li><b>Cauchy \\((\\theta,\\sigma)\\)</b>: equal SEs, \\(\\rho=0\\) → <b>circle</b></li><li><b>Normal \\((\\mu,\\sigma)\\)</b>: SE of \\(\\widehat\\mu\\) is \\(\\sqrt2\\) times larger, \\(\\rho=0\\) → <b>ellipse</b> along the axes</li><li><b>Bivariate normal means</b>: \\(\\rho=0.8\\) → <b>leaning ellipse</b></li></ul>Try all three in <b>Part 2</b> below.`,
+  dur:3600,draw(t){const V=SV;V.clear();V.set(-4.2,4.2,-4.2,4.2);V.axes('error in parameter 1','error in parameter 2',4);
+   const sh=[[1,1,0,C.blue],[1.4,1/1.4,0,C.green],[1.1,1.1,0.8,C.orange]];const k=Math.min(3,Math.floor(t*3.3)+1);
+   for(let i=0;i<k;i++){const [a,b,r,col]=sh[i];V.ell(0,0,1.9*a,1.9*b,r,null,col,3,i===k-1?[]:[6,5]);}
+   const lab=['circle','ellipse','leaning ellipse'];for(let i=0;i<k;i++)V.labelBox(lab[i],30,28+i*30,15);}}];
+/* ---- short on-screen text (details are in the voice notes) ---- */
+const pct=v=>(100*v).toFixed(1)+'%';
+STAGES[0].text=()=>`Two \\(95\\%\\) intervals. Each keeps its promise.<br><b>Are both right together \\(95\\%\\) of the time?</b><div class="opts" id="g0"><button data-v="99">more than 95%</button><button data-v="95">exactly 95%</button><button data-v="90">less than 95%</button></div><div class="fb" id="g0fb"></div>`;
+STAGES[1].text=()=>{const s=story.S[0];return `One sample, \\(n=500\\). MLE \\(=(${s.e[0].toFixed(2)},\\ ${s.e[1].toFixed(2)})\\).<br>One \\(95\\%\\) interval for each parameter.`;};
+STAGES[2].text=()=>`Two intervals \\(\\Rightarrow\\) one rectangle.<br>It catches \\((\\theta,\\sigma)\\) only if <b>both</b> catch.`;
+STAGES[3].text=()=>{const k=story.S.slice(0,60).filter(s=>!s.j.rect).length;const cov=story.S.filter(s=>s.j.rect).length/story.S.length;return `<b>${k} of 60</b> miss. Coverage: <b>${pct(cov)}</b>, not \\(95\\%\\)!`+(GUESS?(' You guessed <b>'+({99:'more than 95%',95:'exactly 95%',90:'less than 95%'}[GUESS])+'</b>.'):'');};
+STAGES[3].box=()=>`\\[\\mathbb{P}(\\text{both catch})\\approx 0.95\\times0.95=0.9025\\]`;
+STAGES[4].text=()=>{const f=fracIn(z=>Math.abs(z[0])<=1.96&&Math.abs(z[1])<=1.96);return `One dot per sample. The rectangle is the square.<br>Inside: <b>${pct(f)}</b>. Look at the corners!`;};
+STAGES[4].box=()=>`\\[Z_1=\\frac{\\widehat\\theta-\\theta}{\\sigma\\sqrt{2/n}},\\qquad Z_2=\\frac{\\widehat\\sigma-\\sigma}{\\sigma\\sqrt{2/n}}\\]`;
+STAGES[5].text=()=>{const f=fracIn(z=>z[0]*z[0]+z[1]*z[1]<=5.991);return `One question: how far is the dot from the centre?<br>Left of \\(5.991\\): <b>${pct(f)}</b>.`;};
+STAGES[5].box=()=>`\\[Z_1^2+Z_2^2\\sim\\chi^2_2,\\qquad \\mathbb{P}\\left(Z_1^2+Z_2^2\\le 5.991\\right)=0.95\\]\\[\\text{one parameter: } Z^2\\le 1.96^2=3.841\\]`;
+STAGES[6].text=()=>{const f=fracIn(z=>z[0]*z[0]+z[1]*z[1]<=5.991);return `A round cloud asks for a round region.<br>Inside the circle: <b>${pct(f)}</b>.`;};
+STAGES[6].box=null;
+STAGES[7].text=()=>{const k=story.S.slice(0,60).filter(s=>!s.j.reg).length;const cov=story.S.filter(s=>s.j.reg).length/story.S.length;return `<b>${k} of 60</b> miss. Coverage: <b>${pct(cov)}</b>. Promise kept!`;};
+STAGES[7].box=()=>`\\[\\left(\\widehat\\theta-\\theta\\right)^2+\\left(\\widehat\\sigma-\\sigma\\right)^2\\le r_n^2,\\qquad r_n=\\sqrt{5.991}\\;\\widehat\\sigma\\sqrt{2/n}\\]`;
+STAGES[8].text=()=>`The cloud decides the shape:<ul class="shapes"><li>equal SEs, \\(\\rho=0\\): <b>circle</b></li><li>unequal SEs: <b>ellipse</b></li><li>\\(\\rho\\neq0\\): <b>leaning ellipse</b></li></ul>Try all three below!`;
+STAGES[8].box=null;
+STAGES[8].draw=function(t){const V=SV,ctx=V.ctx,S=V.S;V.clear();
+ const cols=[{h:'ρ = 0, equal SEs',sh:[1,1,0],lab:'circle',n1:'Cauchy (θ, σ)',n2:'SE(θ̂) = SE(σ̂)'},
+  {h:'ρ = 0, unequal SEs',sh:[1.45,0.75,0],lab:'ellipse, axes parallel',n1:'Normal (μ, σ)',n2:'SE(μ̂) = √2·SE(σ̂)'},
+  {h:'ρ ≠ 0',sh:[1.15,1.15,0.8],lab:'ellipse, leaning',n1:'Bivariate normal',n2:'ρ > 0 up, ρ < 0 down'}];
+ ctx.fillStyle=C.orange;ctx.font='700 21px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('SEs and correlation decide the shape',S/2,24);
+ const W=158,gap=(S-3*W)/4;const k=Math.min(3,Math.floor(t*3.4)+1);
+ const box=(x,y,w,h,fill,stroke,dash)=>{ctx.setLineDash(dash||[]);ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,6);else ctx.rect(x,y,w,h);if(fill){ctx.fillStyle=fill;ctx.fill();}ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);};
+ const arrow=(x,y1,y2)=>{ctx.strokeStyle=C.chalk;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(x,y2-7);ctx.stroke();ctx.fillStyle=C.chalk;ctx.beginPath();ctx.moveTo(x-6,y2-8);ctx.lineTo(x+6,y2-8);ctx.lineTo(x,y2);ctx.closePath();ctx.fill();};
+ const txt=(s,x,y,size,col,it)=>{ctx.fillStyle=col||C.chalk;ctx.font=(it?'italic ':'')+'700 '+size+'px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y);};
+ for(let i=0;i<k;i++){const c=cols[i],x=gap+i*(W+gap),cx=x+W/2;
+  box(x,52,W,40,'rgba(244,241,230,0.16)',C.chalk);txt(c.h,cx,72,15);
+  arrow(cx,92,118);box(x,118,W,170,null,C.chalk);
+  const [a,b,r]=c.sh,R=42,cy=190;const P=[];for(let q=0;q<=80;q++){const th=2*Math.PI*q/80,u=Math.cos(th),v=Math.sin(th);P.push([cx+R*a*u,cy-R*b*(r*u+Math.sqrt(1-r*r)*v)]);}
+  ctx.beginPath();P.forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle='rgba(156,200,242,0.35)';ctx.fill();ctx.strokeStyle=C.blue;ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,cy,4.5,0,7);ctx.fill();txt(c.lab,cx,268,14,C.yellow,true);
+  arrow(cx,288,314);box(x,314,W,62,null,C.chalk,[7,5]);txt(c.n1,cx,334,14);txt(c.n2,cx,358,13,'#cfe0d3');}
+ if(t>0.9){box(S/2-170,405,340,40,'rgba(246,166,35,0.2)',C.orange);txt('|ρ| → 1  ⇒  the ellipse becomes thinner',S/2,425,15,C.chalk);}};
+/* ---- new step: one circle up close (distance vs radius) ---- */
+function pickClose(wantCatch){const c=Math.sqrt(5.991);for(const s of story.S){const d=Math.hypot(s.e[0]-4,s.e[1]-2),r=c*s.se[0];const q=d/r;if(wantCatch&&q>0.55&&q<0.85)return s;if(!wantCatch&&q>1.12&&q<1.45)return s;}return story.S[0];}
+const CLOSE={title:'7. Inside or outside?',key:'close',
+ text:()=>`One circle, up close.<br><b>Catch \\(\\iff\\) distance \\(<\\) radius.</b>`,
+ box:()=>`\\[\\underbrace{\\left(\\theta-\\widehat\\theta_i\\right)^2+\\left(\\sigma-\\widehat\\sigma_i\\right)^2}_{\\text{distance}^2}\\ <\\ \\underbrace{r_i^2}_{\\text{radius}^2}\\]\\[r_i=\\sqrt{5.991}\\;\\widehat\\sigma_i\\sqrt{2/n}\\qquad\\text{(Pythagoras)}\\]`,
+ dur:7000,draw(t){const V=SV,ctx=V.ctx;V.clear();const miss=t>=0.5;const s=pickClose(!miss);const c=Math.sqrt(5.991),r=c*s.se[0];
+  const mx=(s.e[0]+4)/2,my=(s.e[1]+2)/2,h=1.75*r;V.set(mx-h,mx+h,my-h,my+h);V.axes('θ','σ',4);V.clip();
+  const lt=Math.min(1,((miss?t-0.5:t)/0.5)*1.6);
+  V.ell(s.e[0],s.e[1],r,r,0,miss?null:'rgba(156,200,242,0.12)',miss?C.red:C.blue,3,miss?[8,6]:[]);
+  V.dot(s.e[0],s.e[1],6,'#fff');
+  if(lt>0.2){const ax=V.X(s.e[0]),ay=V.Y(s.e[1]),bx=V.X(s.e[0]+r);ctx.strokeStyle=C.chalk;ctx.fillStyle=C.chalk;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx-8,ay);ctx.stroke();ctx.beginPath();ctx.moveTo(bx,ay);ctx.lineTo(bx-11,ay-6);ctx.lineTo(bx-11,ay+6);ctx.closePath();ctx.fill();}
+  if(lt>0.5)V.line([s.e[0],s.e[1]],[4,2],C.yellow,2.6,[7,5]);
+  V.star(4,2);V.unclip();
+  const d=Math.hypot(s.e[0]-4,s.e[1]-2);
+  if(lt>0.2)V.labelBox('radius = '+r.toFixed(3),V.X(s.e[0]+r*0.1),V.Y(s.e[1])-24,14);
+  if(lt>0.5)V.labelBox('distance = '+d.toFixed(3),V.X(4)+14,V.Y(2)+26,14);
+  if(lt>0.8)V.labelBox(miss?('distance > radius → misses ✗'):('distance < radius → catches ✓'),30,26,16);}};
+STAGES.splice(7,0,CLOSE);
+STAGES[8].title='8. Back to (θ, σ): sixty circles';
+STAGES[9].title='9. The shape follows the cloud';
+
+let GUESS=null;
+function bindGuess(){const g=document.getElementById('g0');if(!g)return;g.querySelectorAll('button').forEach(b=>{if(GUESS===b.dataset.v)b.classList.add('sel');b.onclick=()=>{GUESS=b.dataset.v;g.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');document.getElementById('g0fb').textContent='Noted! Keep your guess in mind; the answer comes in Step 3.';};});}
+let st=0,t0=0,playing=false,raf=null;const pb=document.getElementById('sPlay');
+function stop(){playing=false;pb.textContent='▶ Play';}
+function show(i){if(!story.ready)return;st=Math.max(0,Math.min(STAGES.length-1,i));const s=STAGES[st];
+ document.getElementById('sTitle').textContent=s.title;const tx=document.getElementById('sText');tx.innerHTML=s.text();TEX(tx);bindGuess();
+ {const vb=document.getElementById('sVoice');if(typeof stopVoice==='function'&&curB===vb)stopVoice();vb.dataset.audio='step-'+st;vb.classList.remove('heard');document.getElementById('sVn').textContent=st;}
+ const bx=document.getElementById('sBox');if(s.box){bx.innerHTML=s.box();bx.classList.remove('hidden');TEX(bx);}else bx.classList.add('hidden');
+ const kk=document.getElementById('sKey');kk.innerHTML=s.key?KEYS[s.key]:'';TEX(kk);document.getElementById('sStage').textContent='Step '+st+' of '+(STAGES.length-1);
+ cancelAnimationFrame(raf);t0=performance.now();const frame=now=>{const t=Math.min(1,(now-t0)/s.dur);s.draw(t);if(t<1)raf=requestAnimationFrame(frame);else if(playing&&st<STAGES.length-1)setTimeout(()=>{if(playing)show(st+1);},2200);else if(playing)stop();};raf=requestAnimationFrame(frame);}
+document.getElementById('sNext').onclick=()=>{stop();show(st+1);};
+document.getElementById('sBack').onclick=()=>{stop();show(st-1);};
+pb.onclick=()=>{if(!story.ready)return;if(playing){stop();return;}playing=true;pb.textContent='❚❚ Pause';show(st===STAGES.length-1?0:st);};
+/* ---------------- LAB ---------------- */
+const PV=View(document.getElementById('pcv'),460),ZV=View(document.getElementById('zcv'),460);
+const L={mod:'cauchy',n:500,rho:0.8,al:0.05,show:'both',S:[],busy:false};
+const el=id=>document.getElementById(id);
+function nOf(){return M[L.mod].ns[+el('nSl').value];}
+function reset(){L.S=[];L.mod=el('model').value;L.n=nOf();L.rho=+el('rhoSl').value;L.al=+el('alpha').value;L.show=el('show').value;
+ el('nVal').textContent=L.n;el('rhoVal').textContent=L.rho.toFixed(1);el('rhoGrp').classList.toggle('dim',L.mod!=='bvn');
+ const m=M[L.mod];el('l1').innerHTML='interval for '+K(m.tex[0]);el('l2').innerHTML='interval for '+K(m.tex[1]);el('l4').textContent=(L.mod==='cauchy'?'circle':'ellipse');
+ const tp=el('tip');tp.innerHTML='<b>'+m.name+'.</b> '+m.tip;TEX(tp);render();}
+el('model').onchange=()=>{el('nSl').value=M[el('model').value].nd;reset();};
+['nSl','rhoSl','alpha'].forEach(id=>el(id).oninput=reset);
+el('show').onchange=()=>{L.show=el('show').value;render();};
+function add(k){if(L.busy)return;L.busy=true;let i=0;const step=()=>{const t0=performance.now();while(i<k&&performance.now()-t0<30){const s=M[L.mod].sim(L.n,L.rho);s.mod=L.mod;s.j=judge(L.mod,s,L.al);s.z=zcoord(L.mod,s,L.n);L.S.push(s);i++;}
+  el('busy').textContent=i<k?('Simulating… '+i+' / '+k):'';render();if(i<k)setTimeout(step,0);else L.busy=false;};step();}
+el('b1').onclick=()=>add(1);el('b100').onclick=()=>add(100);el('b1000').onclick=()=>add(1000);el('bReset').onclick=reset;
+function render(){const m=M[L.mod],tr=m.tr,S=L.S;
+ // parameter plane
+ PV.clear();paramFrame(PV,L.mod,L.n,m.p);const last=S.slice(-40);
+ if(L.show!=='ell')last.forEach(s=>drawRect(PV,s,L.al));if(L.show!=='rect')last.forEach(s=>drawReg(PV,s,L.al));
+ last.forEach(s=>PV.dot(s.e[0],s.e[1],2.2,'rgba(244,241,230,0.7)'));
+ if(S.length){const s=S[S.length-1],z=cutZ(L.al),c=Math.sqrt(cutC(L.al));if(L.show!=='ell')PV.rect(s.e[0]-z*s.se[0],s.e[0]+z*s.se[0],s.e[1]-z*s.se[1],s.e[1]+z*s.se[1],'rgba(246,166,35,0.18)',C.orange,2.6);if(L.show!=='rect')PV.ell(s.e[0],s.e[1],c*s.se[0],c*s.se[1],s.cor,null,C.blue,2.6);PV.dot(s.e[0],s.e[1],5,'#fff');if(L.mod==='cauchy'&&L.show!=='rect')PV.line([s.e[0],s.e[1]],[tr[0],tr[1]],C.yellow,2,[6,5]);}
+ PV.star(tr[0],tr[1]);PV.unclip();if(!S.length)PV.labelBox('Press +1 sample',PV.X((PV.r[0]+PV.r[1])/2)-70,PV.Y(PV.r[3])+20,16);
+ // z plane
+ ZV.clear();zFrame(ZV);const z=cutZ(L.al),c=Math.sqrt(cutC(L.al));const zs=S.slice(-4000);zs.forEach(s=>ZV.dot(s.z[0],s.z[1],1.7,'rgba(244,241,230,0.5)'));
+ ZV.rect(-z,z,-z,z,null,C.orange,2.4);const r=(L.mod==='bvn')?L.rho:0;ZV.ell(0,0,c,c,r,null,C.blue,2.6);
+ if(S.length){const s=S[S.length-1];ZV.dot(s.z[0],s.z[1],5.5,'#fff');}
+ ZV.unclip();ZV.labelBox('square: rectangle',12,22,13);ZV.labelBox((L.mod==='cauchy'?'circle':(L.mod==='bvn'&&L.rho!==0?'ellipse':'circle'))+': region',12,50,13);
+ // table
+ const N=S.length;const cnt=[0,0,0,0];S.forEach(s=>{cnt[0]+=s.j.in1;cnt[1]+=s.j.in2;cnt[2]+=s.j.rect;cnt[3]+=s.j.reg;});
+ const prom=[1-L.al,1-L.al,null,1-L.al];
+ for(let k=0;k<4;k++){el('c'+(k+1)).textContent=N?cnt[k]+' / '+N:'–';const p=N?cnt[k]/N:0;el('g'+(k+1)).style.width=(100*p)+'%';el('p'+(k+1)).textContent=N?(100*p).toFixed(1)+'%':'–';el('t'+(k+1)).style.left=(100*(1-L.al))+'%';
+  el('q'+(k+1)).innerHTML=k===2?((L.mod==='bvn'&&L.rho!==0)?'between '+(100*(1-2*L.al)).toFixed(0)+'% and '+(100*(1-L.al)).toFixed(0)+'%':'≈ '+(100*(1-L.al)*(1-L.al)).toFixed(1)+'%'):(100*prom[k]).toFixed(0)+'%';}
+ // last sample
+ const lb=el('last');if(!N){lb.innerHTML='<b>Last sample:</b> none yet.';return;}
+ const s=S[N-1],zc=cutZ(L.al);const yes=b=>b?'<span class="ok">catches ✓</span>':'<span class="no">misses ✗</span>';
+ lb.innerHTML=`<b>Last sample</b> (\\(n=${L.n}\\))<br>MLE: ${K('('+m.tex[0].replace(/\\\\/,'\\\\')+','+m.tex[1]+')')} → ${K('\\widehat{'+m.tex[0]+'}='+s.e[0].toFixed(3)+',\\ \\widehat{'+m.tex[1]+'}='+s.e[1].toFixed(3))}<br>`+
+  `${K('\\text{CI}('+m.tex[0]+')=('+(s.e[0]-zc*s.se[0]).toFixed(3)+',\\ '+(s.e[0]+zc*s.se[0]).toFixed(3)+')')} ${yes(s.j.in1)}<br>`+
+  `${K('\\text{CI}('+m.tex[1]+')=('+(s.e[1]-zc*s.se[1]).toFixed(3)+',\\ '+(s.e[1]+zc*s.se[1]).toFixed(3)+')')} ${yes(s.j.in2)}<br>`+
+  `Rectangle ${yes(s.j.rect)} &nbsp; ${L.mod==='cauchy'?'Circle':'Ellipse'} ${yes(s.j.reg)}<br>${L.mod==='cauchy'?('Distance to the star '+Math.hypot(s.e[0]-tr[0],s.e[1]-tr[1]).toFixed(3)+(s.j.reg?' &lt; ':' &gt; ')+'radius '+(Math.sqrt(cutC(L.al))*s.se[0]).toFixed(3)+' (yellow dashed line)<br>'):''}<small class="note">\\((Z_1,Z_2)=(${s.z[0].toFixed(2)},\\ ${s.z[1].toFixed(2)})\\): the white dot on the right.</small>`;TEX(lb);}
+
+/* ---------------- voice notes ---------------- */
+const AUD={};let curA=null,curB=null;
+function aud(id){if(!AUD[id]){const a=new Audio('audio/'+id+'.mp3?v=23');a.preload='none';AUD[id]=a;}return AUD[id];}
+function vset(b,on,t,p){b.classList.toggle('on',on);b.querySelector('.ic').textContent=on?'■':'▶';b.querySelector('.vt').textContent=t||'';b.querySelector('.vp').style.width=(p||0)+'%';}
+function stopVoice(){if(curA){curA.pause();curA.currentTime=0;}if(curB)vset(curB,false);curA=null;curB=null;}
+function playVoice(btn){const id=btn.dataset.audio;if(curB===btn){stopVoice();return;}stopVoice();const a=aud(id);curA=a;curB=btn;vset(btn,true,'…');btn.classList.add('heard');
+ a.ontimeupdate=()=>{if(curB===btn&&a.duration){const r=Math.max(0,a.duration-a.currentTime);vset(btn,true,Math.ceil(r)+' s',100*a.currentTime/a.duration);}};
+ a.onended=()=>{if(curB===btn)stopVoice();};a.play().catch(()=>stopVoice());}
+document.querySelectorAll('.vbtn').forEach(b=>b.onclick=()=>playVoice(b));
+
+/* ---------------- quiz ---------------- */
+const ANS={1:['b','Right: 0.95 × 0.95 ≈ 0.90. Two chances to fail are worse than one.'],2:['a','Right: two squared standard normals add up to a χ² with 2 degrees of freedom, and its 95% point is 5.991.'],3:['b','Right: information 2n/σ² about σ versus n/σ² about μ, so σ̂ wobbles less and the ellipse is narrower along σ.']};
+document.querySelectorAll('.opts').forEach(o=>o.querySelectorAll('button').forEach(b=>b.onclick=()=>{const q=o.dataset.q,fb=el('fb'+q);o.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+ if(b.dataset.v===ANS[q][0]){fb.className='fb ok';fb.textContent=ANS[q][1];}else{fb.className='fb no';fb.textContent='Not quite. Look again at the story above, then try once more.';}}));
+/* ---------------- start ---------------- */
+TEX(document.querySelector('main'));
+el('nSl').value=M.cauchy.nd;reset();
+const go=()=>prepStory(()=>show(0));(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go);
+});
+
+</script>
+</body></html>
