@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 10 in five minutes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{--board:#1d3f27;--board2:#234a2f;--frame:#6fb3b8;--chalk:#f4f1e6;--soft:#cfe0d3;--orange:#f6a623;--teal:#7cc7cc;--star:#ffd84d;--ink:#1d1d1f}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.55 "Nunito",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#eef0ef}
+main{max-width:1000px;margin:0 auto;padding:12px 16px 28px}
+.titlebar{text-align:center;margin:8px auto 4px}
+h1{font-family:"Kalam",cursive;font-weight:700;color:#c47d07;font-size:clamp(2rem,5vw,3rem);line-height:1.05;margin:0}
+.sub{font-weight:700;color:#244d36;margin:2px 0 0}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0 4px}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid #244d36;background:#fff;color:#244d36;font:800 .9rem "Nunito",sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.dot.seen{background:#cfe0d3}
+.dot.on{background:var(--orange);border-color:var(--orange);color:#1d3f27}
+.dot.map{width:auto;border-radius:17px;padding:0 12px}
+.board{background:radial-gradient(ellipse at 30% 20%,var(--board2),var(--board) 70%);border:12px solid var(--frame);border-radius:6px;box-shadow:inset 0 0 60px rgba(0,0,0,.35);padding:16px 18px 18px;margin:10px 0;color:var(--chalk)}
+.stopno{font:700 .95rem "Nunito",sans-serif;color:var(--soft);letter-spacing:.04em;text-transform:uppercase}
+h2{font-family:"Kalam",cursive;font-weight:700;color:var(--orange);font-size:clamp(1.6rem,3.6vw,2.2rem);line-height:1.1;margin:2px 0 8px}
+.vrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
+.vbtn{position:relative;overflow:hidden;font:700 1.05rem "Kalam",cursive;display:inline-flex;align-items:center;gap:10px;padding:7px 18px 7px 7px;border-radius:30px;border:none;background:var(--orange);color:#1d3f27;cursor:pointer;min-height:44px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.vbtn .ic{flex:none;width:30px;height:30px;border-radius:50%;background:#1d3f27;color:var(--orange);display:grid;place-items:center;font:700 .9rem "Nunito",sans-serif}
+.vbtn .vt{font:700 .85rem "Nunito",sans-serif;opacity:.85;position:relative}
+.vbtn .vl{position:relative}
+.vbtn .vp{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35)}
+.vbtn.on{background:#ffd56b}
+.vbtn:disabled{background:#51705a;color:#cfe0d3;box-shadow:none;cursor:default}
+.vbtn:disabled .ic{background:#3c5a45;color:#cfe0d3}
+.stage{position:relative;width:100%;background:rgba(0,0,0,.12);border:1px dashed rgba(244,241,230,.25);border-radius:8px}
+canvas{display:block;width:100%;height:auto}
+.cap{font-size:1.12rem;margin:12px 0 8px;min-height:2.4em}
+.cap b{color:var(--orange)}
+.links{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.95rem;color:var(--soft)}
+.links .read::before{content:"📖 "}
+.try{display:inline-block;background:var(--teal);color:#123;font-weight:800;text-decoration:none;padding:6px 14px;border-radius:18px}
+.try:hover{background:#a3dde0}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.nav button{font:800 1rem "Nunito",sans-serif;border:2px solid var(--chalk);background:transparent;color:var(--chalk);border-radius:22px;padding:8px 18px;cursor:pointer;min-height:44px}
+.nav button.primary{background:var(--chalk);color:#1d3f27}
+.nav button:disabled{opacity:.35;cursor:default}
+.map svg{width:100%;height:auto;display:block}
+.map .node{cursor:pointer}
+.map .node rect{fill:rgba(244,241,230,.08);stroke:var(--chalk);stroke-width:2}
+.map .node:hover rect,.map .node:focus rect{fill:rgba(246,166,35,.25);stroke:var(--orange)}
+.map .node text{fill:var(--chalk);font:700 15px "Nunito",sans-serif}
+.map .node .n{fill:var(--orange);font:700 14px "Kalam",cursive}
+.foot{text-align:center;color:#55655a;font-size:.85rem;margin-top:8px}
+@media(max-width:600px){main{padding:8px 8px 20px}.board{border-width:8px;padding:12px}.vbtn{width:100%}.cap{font-size:1.02rem}.dot{width:30px;height:30px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="titlebar">
+  <h1>Chapter 10 in five minutes</h1>
+  <p class="sub">Confidence intervals and coverage, in eight stops</p>
+ </div>
+ <nav class="dots" id="dots" aria-label="Stops"></nav>
+ <section class="board" aria-live="polite">
+  <div class="stopno" id="stopno"></div>
+  <h2 id="title"></h2>
+  <div class="vrow"><button class="vbtn" id="voice"><span class="vp"></span><span class="ic">▶</span><span class="vl" id="vlab">🎧 Hear me out</span><span class="vt" id="vt"></span></button></div>
+  <div class="stage" id="stage"><canvas id="cv" width="960" height="540"></canvas></div>
+  <div class="map" id="map" hidden></div>
+  <p class="cap" id="cap"></p>
+  <div class="links" id="links"></div>
+  <div class="nav">
+   <button id="back">◀ Back</button>
+   <button id="replay">↻ Replay</button>
+   <button id="next" class="primary">Next ▶</button>
+  </div>
+ </section>
+ <p class="foot">Statistical Fundamentals for Data Science Applications · Chapter 10</p>
+</main>
+<script>
+// ---------- voice notes: add a stop's id here once its audio/stop-N.mp3 is uploaded ----------
+const VOICE_READY = ['stop-1','stop-2','stop-3','stop-4','stop-5','stop-6','stop-7','stop-8','map'];
+const AUDIO_V = 1;
+
+const CATCH_URL = 'https://stat-ds-fundamentals.github.io/confidence-regions/';
+
+// ---------- helpers ----------
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function normal(r){let u=0,v=0;while(u===0)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const C={chalk:'#f4f1e6',soft:'#cfe0d3',orange:'#f6a623',teal:'#7cc7cc',star:'#ffd84d',dim:'rgba(244,241,230,.35)',red:'#ff8a7a'};
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let W=960,H=540;
+function sizeCanvas(){const w=cv.parentElement.clientWidth;const mob=w<600;W=mob?520:960;H=mob?640:540;const dpr=Math.min(2,window.devicePixelRatio||1);
+ cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+function font(sz,b,k){return (b?'700 ':'400 ')+sz+'px '+(k?'"Kalam",cursive':'"Nunito",sans-serif');}
+function txt(s,x,y,o={}){ctx.save();ctx.fillStyle=o.c||C.chalk;ctx.font=font(o.sz||20,o.b,o.k);ctx.textAlign=o.al||'left';ctx.textBaseline=o.bl||'alphabetic';ctx.globalAlpha=o.a==null?1:o.a;ctx.fillText(s,x,y);ctx.restore();}
+function line(x1,y1,x2,y2,o={}){ctx.save();ctx.strokeStyle=o.c||C.chalk;ctx.lineWidth=o.w||2;ctx.globalAlpha=o.a==null?1:o.a;if(o.dash)ctx.setLineDash(o.dash);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();}
+function star(x,y,r,a){ctx.save();ctx.globalAlpha=a==null?1:a;ctx.fillStyle=C.star;ctx.strokeStyle='#5a4a00';ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<10;i++){const ang=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;ctx.lineTo(x+rr*Math.cos(ang),y+rr*Math.sin(ang));}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
+function dotp(x,y,r,c,a){ctx.save();ctx.globalAlpha=a==null?1:a;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore();}
+function ell(cx,cy,rx,ry,rot,o={}){ctx.save();ctx.strokeStyle=o.c||C.teal;ctx.lineWidth=o.w||2.5;ctx.globalAlpha=o.a==null?1:o.a;if(o.dash)ctx.setLineDash(o.dash);ctx.beginPath();ctx.ellipse(cx,cy,Math.max(rx,.1),Math.max(ry,.1),rot||0,0,o.end==null?Math.PI*2:o.end);ctx.stroke();if(o.fill){ctx.fillStyle=o.fill;ctx.fill();}ctx.restore();}
+function rectS(x,y,w,h,o={}){ctx.save();ctx.strokeStyle=o.c||C.orange;ctx.lineWidth=o.w||2;ctx.globalAlpha=o.a==null?1:o.a;if(o.dash)ctx.setLineDash(o.dash);ctx.strokeRect(x,y,w,h);ctx.restore();}
+function axes(x0,x1,y0,y1,L,R,T,B){return{X:v=>L+(v-x0)/(x1-x0)*(R-L),Y:v=>B-(v-y0)/(y1-y0)*(B-T),L,R,T,B};}
+function clipA(a){ctx.save();ctx.beginPath();ctx.rect(a.L,a.T-40,a.R-a.L,a.B-a.T+40);ctx.clip();}
+function frame(a,o={}){line(a.L,a.B,a.R,a.B,{c:C.soft});line(a.L,a.B,a.L,a.T,{c:C.soft});}
+const clamp01=t=>Math.max(0,Math.min(1,t));
+const ease=t=>{t=clamp01(t);return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;};
+const mob=()=>W<700;
+
+// ---------- data, all seeded ----------
+// stop 2: n=1, sigma=1, theta=3, interval xbar +/- 2
+function pickSeed(fn,ok){for(let s=1;s<500;s++){const d=fn(rng(s));if(ok(d))return d;}return fn(rng(1));}
+const D2=pickSeed(r=>Array.from({length:20},()=>3+normal(r)),d=>{const m=d.filter(x=>Math.abs(x-3)>2).length;return m===1;});
+// stop 3: 100 intervals, n=10, xbar +/- 1.96/sqrt(10)
+const D3=pickSeed(r=>Array.from({length:100},()=>3+normal(r)/Math.sqrt(10)),d=>d.filter(x=>Math.abs(x-3)>1.96/Math.sqrt(10)).length===5);
+// stop 4: exponential coverage vs n (mean 3), M=2000
+const N4=[1,2,3,4,5,6,8,10,12,15,20,25,30,40,50,60,75,100,150,200];
+const D4=(()=>{const r=rng(7);return N4.map(n=>{let c=0;for(let m=0;m<2000;m++){let s=0;for(let i=0;i<n;i++)s+=-3*Math.log(1-r());const xb=s/n,h=1.96*xb/Math.sqrt(n);if(xb-h<3&&3<xb+h)c++;}return c/2000;});})();
+// stop 6: 60 rectangles around (4,2), SE equal
+const SE6=2*Math.sqrt(2/500);
+const D6=pickSeed(r=>Array.from({length:60},()=>[normal(r),normal(r)]),d=>{const m=d.filter(z=>Math.abs(z[0])>1.96||Math.abs(z[1])>1.96).length;return m===6;});
+// stop 7: 600 standardized dots
+const D7=(()=>{const r=rng(11);return Array.from({length:600},()=>[normal(r),normal(r)]);})();
+// stop 8: three clouds
+const D8=(()=>{const r=rng(21);return Array.from({length:260},()=>[normal(r),normal(r)]);})();
+// stop 9: coverage of chi^2 ellipsoid with estimated S: T^2 = (n-1)k/(n-k) F(k,n-k)
+const Q95=[3.841,5.991,7.815,9.488,11.070,12.592,14.067,15.507,16.919,18.307,19.675,21.026,22.362,23.685,24.996,26.296,27.587,28.869,30.144,31.410];
+function lgam(x){const g=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=g[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
+function betacf(a,b,x){const MAXIT=300,EPS=3e-14,FPMIN=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FPMIN)d=FPMIN;d=1/d;let h=d;for(let m=1;m<=MAXIT;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<EPS)break;}return h;}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+function pF(x,d1,d2){return ibeta(d1*x/(d1*x+d2),d1/2,d2/2);}
+const D9={};[30,100,500].forEach(n=>{D9[n]=Q95.map((q,i)=>{const k=i+1;return pF(q*(n-k)/((n-1)*k),k,n-k);});});
+
+// ---------- the stops ----------
+const STOPS=[
+{id:'stop-1',title:'Can we ever know the truth?',dur:7,
+ cap:'An estimate never lands exactly on the truth: $\\mathbb{P}(\\overline{X}_n=\\mu)=0$. So we ask for a <b>range</b>.',
+ read:'Can We Ever Know the True Value?',
+ draw(t){const a=axes(166,180,0,1,60,W-60,0,H*.62);
+  txt('Guessing a height (cm)',W/2,46,{al:'center',sz:24,k:1,c:C.soft});
+  line(a.L,a.B,a.R,a.B,{c:C.soft,w:3});
+  for(let v=166;v<=180;v+=(mob()?4:2)){line(a.X(v),a.B,a.X(v),a.B+10,{c:C.soft});txt(v,a.X(v),a.B+34,{al:'center',sz:18,c:C.soft});}
+  const mu=172.7;line(a.X(mu),a.B-170,a.X(mu),a.B,{c:C.star,w:2,dash:[6,6]});star(a.X(mu),a.B-185,15);txt('true μ = 172.7',a.X(mu)+20,a.B-178,{sz:19,c:C.star});
+  const r=rng(5),g=[];for(let i=0;i<12;i++)g.push(mu+normal(r)*1.6);
+  g.forEach((v,i)=>{const p=clamp01((t-.4-i*.35)/.5);if(p<=0)return;const y=a.B-14-(1-ease(p))*120;dotp(a.X(v),y,8,C.chalk);if(p>=1&&i===g.length-1)txt(v.toFixed(2)+' ≠ 172.7',a.X(v),a.B-60,{al:'center',sz:18,c:C.chalk});});
+  const p2=ease((t-5.2)/1.2);if(p2>0){const lo=a.X(mu-2.4),hi=a.X(mu+2.6),y=a.B+70;line(lo,y,lo+(hi-lo)*p2,y,{c:C.orange,w:6});if(p2>=1){line(lo,y-12,lo,y+12,{c:C.orange,w:4});line(hi,y-12,hi,y+12,{c:C.orange,w:4});txt('a range instead of one number',(lo+hi)/2,y+44,{al:'center',sz:22,k:1,c:C.orange});}}
+ }},
+{id:'stop-2',title:'The interval moves, θ stays',dur:9.5,
+ cap:'The interval $(\\overline{X}-2,\\ \\overline{X}+2)$ changes from sample to sample. $\\theta=3$ never moves. The <b>interval is random</b>; the parameter is not.',
+ read:'Interval Estimator',
+ draw(t){const a=axes(-0.5,6.5,0,21,60,W-40,70,H-50);
+  line(a.L,a.B,a.R,a.B,{c:C.soft});for(let v=0;v<=6;v++){txt(v,a.X(v),a.B+28,{al:'center',sz:18,c:C.soft});}
+  txt('θ',a.R-6,a.B-10,{sz:20,c:C.soft,al:'right'});
+  line(a.X(3),a.T-10,a.X(3),a.B,{c:C.star,w:2,dash:[6,6]});star(a.X(3),a.T-26,14);txt('θ = 3',a.X(3)+20,a.T-20,{sz:19,c:C.star});
+  let shown=0,caught=0;D2.forEach((x,i)=>{const p=clamp01((t-.3-i*.42)/.3);if(p<=0)return;shown++;const ok=Math.abs(x-3)<2;if(ok)caught++;const y=a.Y(20-i);
+   const lo=a.X(x-2),hi=a.X(x+2);line(lo,y,lo+(hi-lo)*p,y,{c:ok?C.teal:C.orange,w:ok?3:4,dash:ok?null:[7,6]});dotp(a.X(x),y,4,C.chalk,p);
+   if(!ok&&p>=1)txt('miss',(lo+hi)/2,y-8,{sz:17,c:C.orange,b:1,al:'center'});});
+  txt('caught '+caught+' of '+shown,a.L+4,a.T-26,{sz:22,b:1,c:C.chalk});
+ }},
+{id:'stop-3',title:'What does 95% mean?',dur:7.5,
+ cap:'Out of 100 samples, about 95 intervals catch $\\theta$ and about 5 miss. 95% is a promise about the <b>method</b>: the coverage probability.',
+ read:'What Does 95% Mean? A Visualization',
+ draw(t){const a=axes(2.0,4.0,0,101,60,W-40,70,H-50);const h=1.96/Math.sqrt(10);
+  line(a.L,a.B,a.R,a.B,{c:C.soft});[2,2.5,3,3.5,4].forEach(v=>txt(v,a.X(v),a.B+28,{al:'center',sz:18,c:C.soft}));
+  line(a.X(3),a.T-10,a.X(3),a.B,{c:C.star,w:2,dash:[6,6]});star(a.X(3),a.T-26,14);
+  let shown=0,miss=0;clipA(a);D3.forEach((x,i)=>{const p=clamp01((t-.3-i*.05)/.15);if(p<=0)return;shown++;const ok=Math.abs(x-3)<h;if(!ok)miss++;const y=a.Y(100-i);
+   line(a.X(x-h),y,a.X(x+h),y,{c:ok?C.teal:C.orange,w:ok?1.6:3.2,a:ok?.8:1,dash:ok?null:[6,4]});});ctx.restore();
+  txt(shown-miss+' caught',a.L+4,a.T-26,{sz:22,b:1,c:C.teal});txt(miss+' missed',a.L+(mob()?120:150),a.T-26,{sz:22,b:1,c:C.orange});
+  if(t>6)txt('≈ 95%',a.R-10,a.T-26,{sz:30,k:1,b:1,c:C.chalk,al:'right'});
+ }},
+{id:'stop-4',title:'Coverage depends on n',dur:6,
+ cap:'For the exponential, $\\overline{X}\\pm 1.96\\,\\overline{X}/\\sqrt{n}$ falls short for small $n$. As $n$ grows, the normal approximation improves and coverage climbs to <b>95%</b>.',
+ read:'R Codes: Approximation of coverage probability for different n (Exponential distribution)',
+ draw(t){const a=axes(Math.log(1),Math.log(200),0.6,1.0,90,W-40,50,H-70);frame(a);
+  [0.6,0.7,0.8,0.9,0.95,1].forEach(v=>{txt(v.toFixed(2),a.L-10,a.Y(v)+6,{al:'right',sz:16,c:C.soft});});
+  [1,2,5,10,20,50,100,200].forEach(n=>txt(n,a.X(Math.log(n)),a.B+26,{al:'center',sz:16,c:C.soft}));
+  txt('sample size n',(a.L+a.R)/2,a.B+54,{al:'center',sz:18,c:C.soft});
+  line(a.L,a.Y(.95),a.R,a.Y(.95),{c:C.star,dash:[8,6],w:2});txt('promised 95%',a.R-6,a.Y(.95)-10,{al:'right',sz:18,c:C.star});
+  const p=ease((t-.3)/4.5),m=Math.floor(p*(N4.length-1)*100)/100;
+  ctx.save();ctx.strokeStyle=C.orange;ctx.lineWidth=3.5;ctx.beginPath();for(let i=0;i<N4.length&&i<=m+1;i++){let x=Math.log(N4[i]),y=D4[i];if(i>m){const f=m-Math.floor(m);const x0=Math.log(N4[i-1]),y0=D4[i-1];x=x0+(x-x0)*f;y=y0+(y-y0)*f;}const X=a.X(x),Y=a.Y(y);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}ctx.stroke();ctx.restore();
+  for(let i=0;i<=m&&i<N4.length;i++)dotp(a.X(Math.log(N4[i])),a.Y(D4[i]),4.5,C.orange);
+  if(t>1)txt('n = 1: '+(D4[0]*100).toFixed(0)+'%',a.X(0)+12,a.Y(D4[0])+28,{sz:19,c:C.orange,b:1});
+  if(t>5)txt('n = 200: '+(D4[N4.length-1]*100).toFixed(1)+'%',a.R-6,a.Y(.95)+34,{al:'right',sz:19,c:C.orange,b:1});
+ }},
+{id:'stop-5',title:'Two parameters: the rectangle',dur:9,
+ cap:'Two 95% intervals make a rectangle. It catches the pair only when <b>both</b> catch: about $0.95\\times0.95\\approx 90\\%$.',
+ read:'From Intervals to Regions: Two Parameters at Once',try:{url:CATCH_URL,label:'Try it: Catch the Pair'},
+ draw(t){const mo=mob();const a=axes(4-0.8,4+0.8,2-0.6,2+0.6,80,W-40,60,H-60);frame(a);
+  txt('θ',a.R-4,a.B+30,{al:'right',sz:20,c:C.soft});txt('σ',a.L-36,a.T+12,{sz:20,c:C.soft});
+  let shown=0,caught=0;ctx.save();ctx.beginPath();ctx.rect(a.L,a.T,a.R-a.L,a.B-a.T);ctx.clip();D6.forEach((z,i)=>{const p=clamp01((t-.3-i*.12)/.2);if(p<=0)return;shown++;const ok=Math.abs(z[0])<1.96&&Math.abs(z[1])<1.96;if(ok)caught++;
+   const cx=4+SE6*z[0],cy=2+SE6*z[1],h=1.96*SE6;const x=a.X(cx-h),y=a.Y(cy+h),w=a.X(cx+h)-x,hh=a.Y(cy-h)-y;
+   const last=i===Math.min(59,Math.floor((t-.3)/.12));rectS(x,y,w,hh,{c:ok?C.orange:C.red,w:last?3:1.2,a:last?1:(ok?.3:.8),dash:ok?null:[6,5]});dotp(a.X(cx),a.Y(cy),2.5,C.chalk,.8);});ctx.restore();
+  star(a.X(4),a.Y(2),16);
+  txt('rectangle caught '+caught+' of '+shown+(shown?' ('+Math.round(100*caught/shown)+'%)':''),a.L+8,a.T-18,{sz:22,b:1,c:C.chalk});
+ }},
+{id:'stop-6',title:'The circle keeps the promise',dur:7.5,
+ cap:'Standardize, square, add: $Z_1^2+Z_2^2\\sim\\chi^2_2$. The circle $Z_1^2+Z_2^2\\le 5.991$ holds <b>95%</b>. The square wastes its corners.',
+ read:'A region with exactly 95% coverage: the circle',
+ draw(t){const s=Math.min(W,H)*.42/3.6,cx=W/2,cy=H/2+10;
+  line(cx-3.6*s,cy,cx+3.6*s,cy,{c:C.soft,a:.6});line(cx,cy-3.6*s,cx,cy+3.6*s,{c:C.soft,a:.6});txt('Z₁',cx+3.6*s,cy-8,{sz:18,c:C.soft});txt('Z₂',cx+8,cy-3.4*s,{sz:18,c:C.soft});
+  const k=Math.floor(clamp01((t-.2)/4.2)*D7.length);let inS=0,inC=0;
+  for(let i=0;i<k;i++){const z=D7[i],sq=Math.abs(z[0])<1.96&&Math.abs(z[1])<1.96,ci=z[0]*z[0]+z[1]*z[1]<=5.991;if(sq)inS++;if(ci)inC++;dotp(cx+z[0]*s,cy-z[1]*s,2.6,ci?C.chalk:C.orange,.85);}
+  rectS(cx-1.96*s,cy-1.96*s,3.92*s,3.92*s,{c:C.orange,w:3});
+  const q=ease((t-3)/1.4);if(q>0)ell(cx,cy,Math.sqrt(5.991)*s,Math.sqrt(5.991)*s,0,{c:C.teal,w:3.5,end:Math.PI*2*q});
+  if(k){txt('square: '+(100*inS/k).toFixed(1)+'%',20,40,{sz:22,b:1,c:C.orange});if(q>=1)txt('circle: '+(100*inC/k).toFixed(1)+'%',20,72,{sz:22,b:1,c:C.teal});}
+  if(t>5.5){[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([u,v])=>dotp(cx+u*1.75*s,cy-v*1.75*s,15,C.orange,.18));txt('empty corners',cx+1.55*s,cy-2.15*s,{sz:18,c:C.orange,al:'left'});}
+ }},
+{id:'stop-7',title:'The shape follows the cloud',dur:7,
+ cap:'Equal standard errors give a <b>circle</b>; unequal ones <b>stretch</b> it into an ellipse; correlation (here, from the Fisher information of the Gamma) <b>tilts</b> it.',
+ read:'Confidence Regions: More Examples',
+ draw(t){const mo=mob();const P=[{n:'Cauchy (θ, σ)',sx:1,sy:1,r:0},{n:'Normal (μ, σ)',sx:Math.SQRT2,sy:1,r:0},{n:'Gamma (α, β)',sx:1,sy:1,r:.85}];
+  P.forEach((p,j)=>{const q=ease((t-.3-j*1.7)/1.4);if(q<=0)return;let cx,cy,s;if(mo){cx=W/2;cy=H*(j+.5)/3+14;s=H/3*.12;}else{cx=W*(j+.5)/3;cy=H/2+20;s=W/3*.11;}
+   txt(p.n,cx,mo?cy-3.1*s-6:cy-3.4*s,{al:'center',sz:22,k:1,b:1,c:C.chalk,a:q});
+   const n=Math.floor(D8.length*q);for(let i=0;i<n;i++){const z=D8[i];const u=z[0],v=p.r*z[0]+Math.sqrt(1-p.r*p.r)*z[1];dotp(cx+u*p.sx*s,cy-v*p.sy*s,2.2,C.chalk,.7);}
+   if(q>=1){const R=Math.sqrt(5.991);if(p.r===0)ell(cx,cy,R*p.sx*s,R*p.sy*s,0,{c:C.teal,w:3.5});else{const l1=1+p.r,l2=1-p.r;ell(cx,cy,R*Math.sqrt(l1)*s,R*Math.sqrt(l2)*s,-Math.PI/4,{c:C.teal,w:3.5});}}
+   const lab=['circle','stretched','tilted'][j];if(q>=1)txt(lab,cx,mo?cy+3.2*s:cy+3.5*s+10,{al:'center',sz:20,c:C.teal,b:1});});
+ }},
+{id:'stop-8',title:'k parameters, and a warning',dur:9,
+ cap:'The region grows from an interval to an ellipse to an ellipsoid; the cut-off $\\chi^2_{k,0.05}$ grows too. With an <b>estimated</b> covariance matrix and large $k$, coverage <b>drops</b>: the curse of dimensionality.',
+ read:'Beyond two parameters · Curse of Dimensionality',
+ draw(t){const top=H*.38;const xs=[W*.18,W*.5,W*.82];
+  const items=[['k = 1','3.84'],['k = 2','5.99'],['k = 3','7.81']];
+  items.forEach((it,j)=>{const q=ease((t-.2-j*.8)/.7);if(q<=0)return;const cx=xs[j],cy=top*.58;ctx.save();if(mob()){ctx.translate(cx,cy);ctx.scale(.62,.62);ctx.translate(-cx,-cy);}
+   if(j===0){line(cx-60*q,cy,cx+60*q,cy,{c:C.teal,w:5});line(cx-60,cy-10,cx-60,cy+10,{c:C.teal,w:4,a:q});line(cx+60,cy-10,cx+60,cy+10,{c:C.teal,w:4,a:q});}
+   if(j===1)ell(cx,cy,72,44,-.4,{c:C.teal,w:3.5,end:Math.PI*2*q});
+   if(j===2){ell(cx,cy,74,50,-.35,{c:C.teal,w:3.5,end:Math.PI*2*q});if(q>=1){ell(cx,cy,74,18,-.35,{c:C.teal,w:1.6,a:.7});ell(cx,cy,26,50,-.35,{c:C.teal,w:1.6,a:.7});}}
+   txt(it[0],cx,cy-70,{al:'center',sz:mob()?27:20,b:1,c:C.chalk,a:q});txt('cut-off '+it[1],cx,cy+78,{al:'center',sz:mob()?26:19,c:C.star,a:q});ctx.restore();});
+  const q2=ease((t-3)/4.5);if(q2<=0)return;
+  const a=axes(1,20,0,1,90,W-40,top+40,H-60);frame(a);
+  [0,.25,.5,.75,.95].forEach(v=>txt(v.toFixed(2),a.L-10,a.Y(v)+6,{al:'right',sz:15,c:C.soft}));[1,5,10,15,20].forEach(k=>txt(k,a.X(k),a.B+24,{al:'center',sz:15,c:C.soft}));
+  txt('number of parameters k',(a.L+a.R)/2,a.B+48,{al:'center',sz:17,c:C.soft});
+  line(a.L,a.Y(.95),a.R,a.Y(.95),{c:C.star,dash:[8,6]});
+  [[30,C.orange],[100,C.chalk],[500,C.teal]].forEach(([n,c],j)=>{const d=D9[n];const m=Math.floor(q2*19);ctx.save();ctx.strokeStyle=c;ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<=m;i++){const X=a.X(i+1),Y=a.Y(d[i]);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}ctx.stroke();ctx.restore();
+   if(q2>=1)txt('n = '+n+(mob()?'':'  ('+(100*d[19]).toFixed(0)+'% at k = 20)'),a.X(20),a.Y(d[19])+(j===2?-10:22),{sz:16,b:1,c:c,al:'right'});});
+ }},
+{id:'map',title:'The whole chapter on one page',dur:0,map:true,
+ cap:'Tap any box to go back to that stop.',read:'Chapter 10'}
+];
+
+// ---------- map ----------
+function buildMap(){const B=[[1,'A guess',70,60],[2,'Random interval',290,60],[3,'Coverage',510,60],[4,'Depends on n',730,60],
+ [5,'Rectangle ≈ 90%',70,250],[6,'Circle = 95%',290,250],[7,'Ellipse',510,250],[8,'Ellipsoid, k dims',730,250]];
+ const bw=180,bh=56;let s='<svg viewBox="0 0 960 330" role="img" aria-label="Map of the chapter"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f4f1e6"/></marker></defs>';
+ const P={};B.forEach(b=>P[b[0]]={x:b[2],y:b[3]});
+ const ar=(a,b,dx1,dy1,dx2,dy2,dash)=>`<path d="M${P[a].x+dx1},${P[a].y+dy1} L${P[b].x+dx2},${P[b].y+dy2}" stroke="#f4f1e6" stroke-width="2" fill="none" marker-end="url(#ar)" ${dash?'stroke-dasharray="6 6"':''}/>`;
+ s+=ar(1,2,bw,bh/2,0,bh/2)+ar(2,3,bw,bh/2,0,bh/2)+ar(3,4,bw,bh/2,0,bh/2);
+ s+=`<path d="M${P[4].x+bw/2},${P[4].y+bh} C ${P[4].x+bw/2},180 ${P[5].x+bw/2},150 ${P[5].x+bw/2},${P[5].y}" stroke="#f4f1e6" stroke-width="2" fill="none" marker-end="url(#ar)"/>`;
+ s+=ar(5,6,bw,bh/2,0,bh/2)+ar(6,7,bw,bh/2,0,bh/2)+ar(7,8,bw,bh/2,0,bh/2);
+ B.forEach(b=>{s+=`<g class="node" tabindex="0" role="button" data-go="${b[0]-1}" aria-label="Stop ${b[0]}: ${b[1]}"><rect x="${b[2]}" y="${b[3]}" width="${bw}" height="${bh}" rx="12"/><text class="n" x="${b[2]+12}" y="${b[3]+22}">${b[0]}</text><text x="${b[2]+bw/2+8}" y="${b[3]+36}" text-anchor="middle">${b[1]}</text></g>`;});
+ s+='</svg>';const m=document.getElementById('map');
+ if(window.innerWidth<600){const bw2=300,bh2=46,x=50;let v='<svg viewBox="0 0 400 625" role="img" aria-label="Map of the chapter">';const order=[1,2,3,4,5,6,7,8];
+  order.forEach((k,i)=>{const y=10+i*78;if(i<order.length-1)v+=`<path d="M${x+bw2/2},${y+bh2} L${x+bw2/2},${y+76}" stroke="#f4f1e6" stroke-width="2"/>`;});
+  order.forEach((k,i)=>{const y=10+i*78;const b=B[k-1];v+=`<g class="node" tabindex="0" role="button" data-go="${k-1}" aria-label="Stop ${k}: ${b[1]}"><rect x="${x}" y="${y}" width="${bw2}" height="${bh2}" rx="12"/><text class="n" x="${x+14}" y="${y+29}">${k}</text><text x="${x+bw2/2+10}" y="${y+29}" text-anchor="middle" style="font-size:18px">${b[1]}</text></g>`;});
+  v+='</svg>';m.innerHTML=v;}
+ else m.innerHTML=s;
+ m.querySelectorAll('.node').forEach(g=>{const go=()=>show(+g.dataset.go);g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});}
+
+// ---------- voice ----------
+let curA=null;const AUD={};
+function vset(on,t,p){const b=document.getElementById('voice');b.classList.toggle('on',on);b.querySelector('.ic').textContent=on?'■':'▶';document.getElementById('vt').textContent=t||'';b.querySelector('.vp').style.width=(p||0)+'%';}
+function stopVoice(){if(curA){curA.pause();curA.currentTime=0;}curA=null;vset(false);}
+document.getElementById('voice').addEventListener('click',()=>{const id=STOPS[st].id;if(curA){stopVoice();return;}
+ const a=AUD[id]||(AUD[id]=new Audio('audio/'+id+'.mp3?v='+AUDIO_V));curA=a;vset(true,'…');
+ a.ontimeupdate=()=>{if(curA===a&&a.duration)vset(true,Math.ceil(Math.max(0,a.duration-a.currentTime))+' s',100*a.currentTime/a.duration);};
+ a.onended=()=>{if(curA===a)stopVoice();};a.play().catch(()=>stopVoice());});
+
+// ---------- engine ----------
+let st=0,t0=0,raf=0;const seen=new Set();
+function renderMath(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false});}
+function loop(now){const s=STOPS[st];const t=(now-t0)/1000;ctx.clearRect(0,0,W,H);s.draw(t);if(t<s.dur+.3)raf=requestAnimationFrame(loop);}
+function play(){cancelAnimationFrame(raf);const s=STOPS[st];if(s.map)return;t0=performance.now();raf=requestAnimationFrame(loop);}
+function show(i){stopVoice();st=Math.max(0,Math.min(STOPS.length-1,i));const s=STOPS[st];seen.add(st);
+ document.getElementById('stopno').textContent=s.map?'Wrap-up':'Stop '+(st+1)+' of 8';
+ document.getElementById('title').textContent=s.title;
+ const cap=document.getElementById('cap');cap.innerHTML=s.cap;renderMath(cap);
+ const L=document.getElementById('links');L.innerHTML=(s.map?'':'<span class="read">Read: '+s.read+'</span>')+(s.try?'<a class="try" href="'+s.try.url+'" target="_blank" rel="noopener">'+s.try.label+' ↗</a>':'');
+ document.getElementById('stage').hidden=!!s.map;document.getElementById('map').hidden=!s.map;document.getElementById('replay').style.visibility=s.map?'hidden':'visible';
+ const vb=document.getElementById('voice'),ready=VOICE_READY.includes(s.id);vb.disabled=!ready;document.getElementById('vlab').textContent=ready?'🎧 Hear me out':'🎧 Voice note coming soon';
+ document.getElementById('back').disabled=st===0;const nx=document.getElementById('next');nx.disabled=st===STOPS.length-1;nx.textContent=st===STOPS.length-2?'Map ▶':'Next ▶';
+ document.querySelectorAll('.dot').forEach((d,j)=>{d.classList.toggle('on',j===st);d.classList.toggle('seen',seen.has(j));d.setAttribute('aria-current',j===st?'step':'false');});
+ try{history.replaceState(null,'','#'+(s.map?'map':(st+1)));}catch(e){}
+ if(!s.map){sizeCanvas();play();}}
+function buildDots(){const D=document.getElementById('dots');STOPS.forEach((s,j)=>{const b=document.createElement('button');b.className='dot'+(s.map?' map':'');b.textContent=s.map?'Map':(j+1);b.setAttribute('aria-label',s.map?'Map':'Stop '+(j+1)+': '+s.title);b.onclick=()=>show(j);D.appendChild(b);});}
+document.getElementById('back').onclick=()=>show(st-1);document.getElementById('next').onclick=()=>show(st+1);document.getElementById('replay').onclick=play;
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('.node'))return;if(e.key==='ArrowRight')show(st+1);if(e.key==='ArrowLeft')show(st-1);});
+let tx=null;document.getElementById('stage').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+document.getElementById('stage').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)show(st+(dx<0?1:-1));tx=null;});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!STOPS[st].map){sizeCanvas();const s=STOPS[st];ctx.clearRect(0,0,W,H);s.draw(s.dur+1);}},150);});
+buildDots();buildMap();
+const h=location.hash.slice(1);const start=h==='map'?STOPS.length-1:(+h>=1&&+h<=8?+h-1:0);
+window.addEventListener('DOMContentLoaded',()=>{show(start);});
+if(document.readyState!=='loading')show(start);
+window.addEventListener('load',()=>renderMath(document.getElementById('cap')));
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);const i=h==='map'?STOPS.length-1:(+h>=1&&+h<=8?+h-1:-1);if(i>=0&&i!==st)show(i);});
+</script>
+</body>
+</html>
