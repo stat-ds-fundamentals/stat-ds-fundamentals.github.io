@@ -256,10 +256,6 @@ window.Quarto = {
   <li><a href="#simulation-using-transformation-rules" id="toc-simulation-using-transformation-rules" class="nav-link" data-scroll-target="#simulation-using-transformation-rules">Simulation using Transformation Rules</a>
   <ul>
   <li><a href="#block-8-r-code-simulation-from-gammanlambda-distribution-with-lambda-1beta" id="toc-block-8-r-code-simulation-from-gammanlambda-distribution-with-lambda-1beta" class="nav-link" data-scroll-target="#block-8-r-code-simulation-from-gammanlambda-distribution-with-lambda-1beta">Block 8: R Code: Simulation from <span class="math inline">\(Gamma(n,\lambda)\)</span> distribution with <span class="math inline">\(\lambda = 1/\beta\)</span></a></li>
-  <li><a href="#simulation-using-slice-sampling" id="toc-simulation-using-slice-sampling" class="nav-link" data-scroll-target="#simulation-using-slice-sampling">Simulation using Slice Sampling</a></li>
-  <li><a href="#the-basic-procedure" id="toc-the-basic-procedure" class="nav-link" data-scroll-target="#the-basic-procedure">The Basic Procedure</a></li>
-  <li><a href="#theoretical-justification-via-augmentation" id="toc-theoretical-justification-via-augmentation" class="nav-link" data-scroll-target="#theoretical-justification-via-augmentation">Theoretical Justification via Augmentation</a></li>
-  <li><a href="#algorithm" id="toc-algorithm" class="nav-link" data-scroll-target="#algorithm">Algorithm</a></li>
   <li><a href="#theoretical-setup" id="toc-theoretical-setup" class="nav-link" data-scroll-target="#theoretical-setup">Theoretical Setup</a>
   <ul class="collapse">
   <li><a href="#block-9-slice-sampling-for-fx-e-x" id="toc-block-9-slice-sampling-for-fx-e-x" class="nav-link" data-scroll-target="#block-9-slice-sampling-for-fx-e-x">Block 9: Slice Sampling for <span class="math inline">\(f(x) = e^{-x}\)</span></a></li>
@@ -273,8 +269,6 @@ window.Quarto = {
   </ul></li>
   <li><a href="#location-and-scale-family" id="toc-location-and-scale-family" class="nav-link" data-scroll-target="#location-and-scale-family">Location and Scale Family</a>
   <ul>
-  <li><a href="#location-family" id="toc-location-family" class="nav-link" data-scroll-target="#location-family">Location Family</a></li>
-  <li><a href="#scale-family" id="toc-scale-family" class="nav-link" data-scroll-target="#scale-family">Scale Family</a></li>
   <li><a href="#location-scale-family" id="toc-location-scale-family" class="nav-link" data-scroll-target="#location-scale-family">Location-Scale Family</a>
   <ul class="collapse">
   <li><a href="#block-13" id="toc-block-13" class="nav-link" data-scroll-target="#block-13">Block 13</a></li>
@@ -296,7 +290,6 @@ window.Quarto = {
   <li><a href="#block-17" id="toc-block-17" class="nav-link" data-scroll-target="#block-17">Block 17</a></li>
   </ul></li>
   </ul></li>
-  <li><a href="#tutorial-problems" id="toc-tutorial-problems" class="nav-link" data-scroll-target="#tutorial-problems">Tutorial Problems</a></li>
   </ul>
 </nav>
     </div>
@@ -590,18 +583,6 @@ The sample space <span class="math inline">\(\mathcal{S} = \{H, TH, TTH, TTTH, \
 <span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>       <span class="at">bty =</span> <span class="st">"n"</span>, <span class="at">cex =</span> <span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="simulation-using-slice-sampling" class="level3">
-<h3 class="anchored" data-anchor-id="simulation-using-slice-sampling">Simulation using Slice Sampling</h3>
-</section>
-<section id="the-basic-procedure" class="level3">
-<h3 class="anchored" data-anchor-id="the-basic-procedure">The Basic Procedure</h3>
-</section>
-<section id="theoretical-justification-via-augmentation" class="level3">
-<h3 class="anchored" data-anchor-id="theoretical-justification-via-augmentation">Theoretical Justification via Augmentation</h3>
-</section>
-<section id="algorithm" class="level3">
-<h3 class="anchored" data-anchor-id="algorithm">Algorithm</h3>
-</section>
 <section id="theoretical-setup" class="level3">
 <h3 class="anchored" data-anchor-id="theoretical-setup">Theoretical Setup</h3>
 <section id="block-9-slice-sampling-for-fx-e-x" class="level4">
@@ -796,12 +777,6 @@ Simulated distributions of <span class="math inline">\(Y_1\)</span>, <span class
 </section>
 <section id="location-and-scale-family" class="level2">
 <h2 class="anchored" data-anchor-id="location-and-scale-family">Location and Scale Family</h2>
-<section id="location-family" class="level3">
-<h3 class="anchored" data-anchor-id="location-family">Location Family</h3>
-</section>
-<section id="scale-family" class="level3">
-<h3 class="anchored" data-anchor-id="scale-family">Scale Family</h3>
-</section>
 <section id="location-scale-family" class="level3">
 <h3 class="anchored" data-anchor-id="location-scale-family">Location-Scale Family</h3>
 <section id="block-13" class="level4">
@@ -1037,13 +1012,10 @@ Histograms of <span class="math inline">\(1000\)</span> simulated values of <spa
 <span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>} </span>
 <span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>prob <span class="ot">=</span> <span class="fu">mean</span>(TF); <span class="fu">print</span>(prob) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</section>
-</section>
-</section>
-<section id="tutorial-problems" class="level2">
-<h2 class="anchored" data-anchor-id="tutorial-problems">Tutorial Problems</h2>
 
 
+</section>
+</section>
 </section>
 
 </main> <!-- /main -->

@@ -226,12 +226,10 @@ window.Quarto = {
   <ul>
   <li><a href="#block-1" id="toc-block-1" class="nav-link" data-scroll-target="#block-1">Block 1</a></li>
   <li><a href="#block-2" id="toc-block-2" class="nav-link" data-scroll-target="#block-2">Block 2</a></li>
-  <li><a href="#uncertainty-associated-with-the-estimated-value" id="toc-uncertainty-associated-with-the-estimated-value" class="nav-link" data-scroll-target="#uncertainty-associated-with-the-estimated-value">Uncertainty Associated with the Estimated Value</a></li>
   </ul></li>
   <li><a href="#analytical-computation-of-mle-continuous-distribution" id="toc-analytical-computation-of-mle-continuous-distribution" class="nav-link" data-scroll-target="#analytical-computation-of-mle-continuous-distribution">Analytical Computation of MLE (Continuous Distribution)</a>
   <ul>
   <li><a href="#block-3-r-code-likelihood-and-the-log-likelihood-function-exponentiallambda" id="toc-block-3-r-code-likelihood-and-the-log-likelihood-function-exponentiallambda" class="nav-link" data-scroll-target="#block-3-r-code-likelihood-and-the-log-likelihood-function-exponentiallambda">Block 3: R Code: Likelihood and the log-likelihood function (Exponential(<span class="math inline">\(\lambda\)</span>))</a></li>
-  <li><a href="#uncertainty-associated-with-the-estimate" id="toc-uncertainty-associated-with-the-estimate" class="nav-link" data-scroll-target="#uncertainty-associated-with-the-estimate">Uncertainty Associated with the Estimate</a></li>
   </ul></li>
   <li><a href="#one-parameter-estimation-problem" id="toc-one-parameter-estimation-problem" class="nav-link" data-scroll-target="#one-parameter-estimation-problem">One Parameter Estimation Problem</a>
   <ul>
@@ -295,7 +293,6 @@ window.Quarto = {
   <li><a href="#block-35" id="toc-block-35" class="nav-link" data-scroll-target="#block-35">Block 35</a></li>
   </ul></li>
   </ul></li>
-  <li><a href="#properties-of-mle" id="toc-properties-of-mle" class="nav-link" data-scroll-target="#properties-of-mle">Properties of MLE</a></li>
   <li><a href="#computation-of-mle-based-on-the-complete-sample" id="toc-computation-of-mle-based-on-the-complete-sample" class="nav-link" data-scroll-target="#computation-of-mle-based-on-the-complete-sample">Computation of MLE based on the Complete Sample</a>
   <ul>
   <li><a href="#block-36" id="toc-block-36" class="nav-link" data-scroll-target="#block-36">Block 36</a></li>
@@ -313,14 +310,6 @@ window.Quarto = {
   <li><a href="#block-43" id="toc-block-43" class="nav-link" data-scroll-target="#block-43">Block 43</a></li>
   <li><a href="#block-44-r-codes-sampling-distribution-of-widehata_n-sampling-from-betaab" id="toc-block-44-r-codes-sampling-distribution-of-widehata_n-sampling-from-betaab" class="nav-link" data-scroll-target="#block-44-r-codes-sampling-distribution-of-widehata_n-sampling-from-betaab">Block 44: R Codes: Sampling Distribution of <span class="math inline">\(\widehat{a}_n\)</span> (Sampling from Beta<span class="math inline">\((a,b)\)</span>)</a></li>
   </ul></li>
-  </ul></li>
-  <li><a href="#fisher-information-the-cauchy-example" id="toc-fisher-information-the-cauchy-example" class="nav-link" data-scroll-target="#fisher-information-the-cauchy-example">Fisher Information: The Cauchy Example</a>
-  <ul>
-  <li><a href="#score-function-1" id="toc-score-function-1" class="nav-link" data-scroll-target="#score-function-1">Score function</a></li>
-  <li><a href="#computing-the-fisher-information" id="toc-computing-the-fisher-information" class="nav-link" data-scroll-target="#computing-the-fisher-information">Computing the Fisher information</a></li>
-  <li><a href="#cramerrao-lower-bound" id="toc-cramerrao-lower-bound" class="nav-link" data-scroll-target="#cramerrao-lower-bound">Cram'er–Rao lower bound</a></li>
-  <li><a href="#likelihood-function-and-the-mle" id="toc-likelihood-function-and-the-mle" class="nav-link" data-scroll-target="#likelihood-function-and-the-mle">Likelihood function and the MLE</a></li>
-  <li><a href="#extension-locationscale-family" id="toc-extension-locationscale-family" class="nav-link" data-scroll-target="#extension-locationscale-family">Extension: location–scale family</a></li>
   </ul></li>
   <li><a href="#combining-likelihoods" id="toc-combining-likelihoods" class="nav-link" data-scroll-target="#combining-likelihoods">Combining Likelihoods</a>
   <ul>
@@ -352,8 +341,6 @@ window.Quarto = {
   <li><a href="#block-59" id="toc-block-59" class="nav-link" data-scroll-target="#block-59">Block 59</a></li>
   </ul></li>
   </ul></li>
-  <li><a href="#teachers-corner" id="toc-teachers-corner" class="nav-link" data-scroll-target="#teachers-corner">Teacher’s Corner</a></li>
-  <li><a href="#tutorial-problems" id="toc-tutorial-problems" class="nav-link" data-scroll-target="#tutorial-problems">Tutorial Problems</a></li>
   </ul>
 </nav>
     </div>
@@ -438,9 +425,6 @@ The shape of the function <span class="math inline">\(\psi(\lambda)\)</span> (le
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>(<span class="fu">dpois</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">lambda =</span> <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="uncertainty-associated-with-the-estimated-value" class="level3">
-<h3 class="anchored" data-anchor-id="uncertainty-associated-with-the-estimated-value">Uncertainty Associated with the Estimated Value</h3>
-</section>
 </section>
 <section id="analytical-computation-of-mle-continuous-distribution" class="level2">
 <h2 class="anchored" data-anchor-id="analytical-computation-of-mle-continuous-distribution">Analytical Computation of MLE (Continuous Distribution)</h2>
@@ -471,9 +455,6 @@ The shape of the function <span class="math inline">\(\psi(\lambda)\)</span> (le
 The likelihood (left panel) and the log-likelihood function (right panel) for the exponential distribution with rate parameter <span class="math inline">\(\lambda\)</span>. The left panel shows the likelihood function, and the right panel shows the log-likelihood function. The maximum is achieved at the inverse of the sample mean, <span class="math inline">\(\lambda^* = 5/19.7\)</span>, and its location is marked by a blue dot on the horizontal axis.
 </figcaption>
 </figure>
-</section>
-<section id="uncertainty-associated-with-the-estimate" class="level3">
-<h3 class="anchored" data-anchor-id="uncertainty-associated-with-the-estimate">Uncertainty Associated with the Estimate</h3>
 </section>
 </section>
 <section id="one-parameter-estimation-problem" class="level2">
@@ -1272,9 +1253,6 @@ The fitted mixture of two Gamma PDFs overlaid on the histogram of waiting times.
 </section>
 </section>
 </section>
-<section id="properties-of-mle" class="level2">
-<h2 class="anchored" data-anchor-id="properties-of-mle">Properties of MLE</h2>
-</section>
 <section id="computation-of-mle-based-on-the-complete-sample" class="level2">
 <h2 class="anchored" data-anchor-id="computation-of-mle-based-on-the-complete-sample">Computation of MLE based on the Complete Sample</h2>
 <section id="block-36" class="level4">
@@ -1493,29 +1471,6 @@ The sampling distribution of the MLE does not appear to be normal as <span class
 </figcaption>
 </figure>
 </section>
-</section>
-</section>
-<section id="fisher-information-the-cauchy-example" class="level2">
-<h2 class="anchored" data-anchor-id="fisher-information-the-cauchy-example">Fisher Information: The Cauchy Example</h2>
-<section id="score-function-1" class="level3">
-<h3 class="anchored" data-anchor-id="score-function-1">Score function</h3>
-</section>
-<section id="computing-the-fisher-information" class="level3">
-<h3 class="anchored" data-anchor-id="computing-the-fisher-information">Computing the Fisher information</h3>
-</section>
-<section id="cramerrao-lower-bound" class="level3">
-<h3 class="anchored" data-anchor-id="cramerrao-lower-bound">Cram'er–Rao lower bound</h3>
-</section>
-<section id="likelihood-function-and-the-mle" class="level3">
-<h3 class="anchored" data-anchor-id="likelihood-function-and-the-mle">Likelihood function and the MLE</h3>
-</section>
-<section id="extension-locationscale-family" class="level3">
-<h3 class="anchored" data-anchor-id="extension-locationscale-family">Extension: location–scale family</h3>
-<p><strong>The general family and its score functions</strong></p>
-<p><strong>The general information matrix</strong></p>
-<p><strong>The Cauchy case</strong></p>
-<p><strong>The information matrix and the limits</strong></p>
-<p><strong>Checking the theory by simulation</strong></p>
 </section>
 </section>
 <section id="combining-likelihoods" class="level2">
@@ -1832,16 +1787,10 @@ The shape of the sampling distribution of the MLE of the mixing proportion <span
 The scatterplot of the simulated observations from the sampling distributions of <span class="math inline">\(\widehat{p}_n\)</span>, <span class="math inline">\(\widehat{\lambda}_1\)</span> and <span class="math inline">\(\widehat{\lambda}_2\)</span> based on <span class="math inline">\(1000\)</span> replications.
 </figcaption>
 </figure>
-</section>
-</section>
-</section>
-<section id="teachers-corner" class="level2">
-<h2 class="anchored" data-anchor-id="teachers-corner">Teacher’s Corner</h2>
-</section>
-<section id="tutorial-problems" class="level2">
-<h2 class="anchored" data-anchor-id="tutorial-problems">Tutorial Problems</h2>
 
 
+</section>
+</section>
 </section>
 
 </main> <!-- /main -->
