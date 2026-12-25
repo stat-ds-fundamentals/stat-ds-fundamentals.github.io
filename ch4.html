@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Chapter 4: Random Variable Generation and Applications – Statistical Fundamentals for Data Science Applications</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ed302daf9606b8a8e678ffa1051b6720.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Statistical Fundamentals for Data Science Applications</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-chapters" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Chapters</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-chapters">    
+        <li>
+    <a class="dropdown-item" href="./ch3.html">
+ <span class="dropdown-text">Chapter 3</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./ch4.html">
+ <span class="dropdown-text">Chapter 4</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./ch5.html">
+ <span class="dropdown-text">Chapter 5</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./ch6.html">
+ <span class="dropdown-text">Chapter 6</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./ch7.html">
+ <span class="dropdown-text">Chapter 7</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./ch8.html">
+ <span class="dropdown-text">Chapter 8</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./ch9.html">
+ <span class="dropdown-text">Chapter 9</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./ch10.html">
+ <span class="dropdown-text">Chapter 10</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./ch11.html">
+ <span class="dropdown-text">Chapter 11</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./ch12.html">
+ <span class="dropdown-text">Chapter 12</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./ch13.html">
+ <span class="dropdown-text">Chapter 13</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./ch14.html">
+ <span class="dropdown-text">Chapter 14</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./ch15.html">
+ <span class="dropdown-text">Chapter 15</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#computing-probabilities-using-simulation" id="toc-computing-probabilities-using-simulation" class="nav-link active" data-scroll-target="#computing-probabilities-using-simulation">Computing Probabilities using Simulation</a>
+  <ul>
+  <li><a href="#block-1" id="toc-block-1" class="nav-link" data-scroll-target="#block-1">Block 1</a></li>
+  <li><a href="#block-2" id="toc-block-2" class="nav-link" data-scroll-target="#block-2">Block 2</a></li>
+  </ul></li>
+  <li><a href="#probability-integral-transform" id="toc-probability-integral-transform" class="nav-link" data-scroll-target="#probability-integral-transform">Probability Integral Transform</a>
+  <ul>
+  <li><a href="#simulation-from-continuous-random-variables" id="toc-simulation-from-continuous-random-variables" class="nav-link" data-scroll-target="#simulation-from-continuous-random-variables">Simulation from Continuous Random Variables</a>
+  <ul class="collapse">
+  <li><a href="#block-3" id="toc-block-3" class="nav-link" data-scroll-target="#block-3">Block 3</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#simulation-from-discrete-probability-distributions" id="toc-simulation-from-discrete-probability-distributions" class="nav-link" data-scroll-target="#simulation-from-discrete-probability-distributions">Simulation from Discrete Probability Distributions</a>
+  <ul>
+  <li><a href="#discrete-uniform-distribution" id="toc-discrete-uniform-distribution" class="nav-link" data-scroll-target="#discrete-uniform-distribution">Discrete Uniform Distribution</a>
+  <ul class="collapse">
+  <li><a href="#block-4-r-code-simulation-of-discrete-uniform-random-numbers" id="toc-block-4-r-code-simulation-of-discrete-uniform-random-numbers" class="nav-link" data-scroll-target="#block-4-r-code-simulation-of-discrete-uniform-random-numbers">Block 4: R Code: Simulation of Discrete Uniform Random Numbers</a></li>
+  </ul></li>
+  <li><a href="#simulation-from-bernoullip-distribution" id="toc-simulation-from-bernoullip-distribution" class="nav-link" data-scroll-target="#simulation-from-bernoullip-distribution">Simulation from Bernoulli<span class="math inline">\((p)\)</span> Distribution</a>
+  <ul class="collapse">
+  <li><a href="#block-5" id="toc-block-5" class="nav-link" data-scroll-target="#block-5">Block 5</a></li>
+  </ul></li>
+  <li><a href="#simulation-from-binomialnp-distribution" id="toc-simulation-from-binomialnp-distribution" class="nav-link" data-scroll-target="#simulation-from-binomialnp-distribution">Simulation from Binomial<span class="math inline">\((n,p)\)</span> Distribution</a>
+  <ul class="collapse">
+  <li><a href="#block-6-r-code-simulation-from-binomialnp-distribution" id="toc-block-6-r-code-simulation-from-binomialnp-distribution" class="nav-link" data-scroll-target="#block-6-r-code-simulation-from-binomialnp-distribution">Block 6: R Code: Simulation from Binomial<span class="math inline">\((n,p)\)</span> distribution</a></li>
+  </ul></li>
+  <li><a href="#simulation-from-geometricp-distribution" id="toc-simulation-from-geometricp-distribution" class="nav-link" data-scroll-target="#simulation-from-geometricp-distribution">Simulation from Geometric<span class="math inline">\((p)\)</span> Distribution</a>
+  <ul class="collapse">
+  <li><a href="#block-7" id="toc-block-7" class="nav-link" data-scroll-target="#block-7">Block 7</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#simulation-using-transformation-rules" id="toc-simulation-using-transformation-rules" class="nav-link" data-scroll-target="#simulation-using-transformation-rules">Simulation using Transformation Rules</a>
+  <ul>
+  <li><a href="#block-8-r-code-simulation-from-gammanlambda-distribution-with-lambda-1beta" id="toc-block-8-r-code-simulation-from-gammanlambda-distribution-with-lambda-1beta" class="nav-link" data-scroll-target="#block-8-r-code-simulation-from-gammanlambda-distribution-with-lambda-1beta">Block 8: R Code: Simulation from <span class="math inline">\(Gamma(n,\lambda)\)</span> distribution with <span class="math inline">\(\lambda = 1/\beta\)</span></a></li>
+  <li><a href="#simulation-using-slice-sampling" id="toc-simulation-using-slice-sampling" class="nav-link" data-scroll-target="#simulation-using-slice-sampling">Simulation using Slice Sampling</a></li>
+  <li><a href="#the-basic-procedure" id="toc-the-basic-procedure" class="nav-link" data-scroll-target="#the-basic-procedure">The Basic Procedure</a></li>
+  <li><a href="#theoretical-justification-via-augmentation" id="toc-theoretical-justification-via-augmentation" class="nav-link" data-scroll-target="#theoretical-justification-via-augmentation">Theoretical Justification via Augmentation</a></li>
+  <li><a href="#algorithm" id="toc-algorithm" class="nav-link" data-scroll-target="#algorithm">Algorithm</a></li>
+  <li><a href="#theoretical-setup" id="toc-theoretical-setup" class="nav-link" data-scroll-target="#theoretical-setup">Theoretical Setup</a>
+  <ul class="collapse">
+  <li><a href="#block-9-slice-sampling-for-fx-e-x" id="toc-block-9-slice-sampling-for-fx-e-x" class="nav-link" data-scroll-target="#block-9-slice-sampling-for-fx-e-x">Block 9: Slice Sampling for <span class="math inline">\(f(x) = e^{-x}\)</span></a></li>
+  <li><a href="#block-10-slice-sampling-for-fx-sin2x" id="toc-block-10-slice-sampling-for-fx-sin2x" class="nav-link" data-scroll-target="#block-10-slice-sampling-for-fx-sin2x">Block 10: Slice Sampling for <span class="math inline">\(f(x) = \sin^2(x)\)</span></a></li>
+  <li><a href="#block-11-r-code-simulation-from-normal-using-slice-sampling" id="toc-block-11-r-code-simulation-from-normal-using-slice-sampling" class="nav-link" data-scroll-target="#block-11-r-code-simulation-from-normal-using-slice-sampling">Block 11: R Code: Simulation from normal using Slice Sampling</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#simulating-a-constrained-multivariate-distribution-an-interesting-use-of-transformation" id="toc-simulating-a-constrained-multivariate-distribution-an-interesting-use-of-transformation" class="nav-link" data-scroll-target="#simulating-a-constrained-multivariate-distribution-an-interesting-use-of-transformation">Simulating a Constrained Multivariate Distribution: An Interesting Use of Transformation</a>
+  <ul>
+  <li><a href="#block-12-r-code-simulation-of-dependent-multivariate-distribution" id="toc-block-12-r-code-simulation-of-dependent-multivariate-distribution" class="nav-link" data-scroll-target="#block-12-r-code-simulation-of-dependent-multivariate-distribution">Block 12: R Code: Simulation of dependent multivariate distribution</a></li>
+  </ul></li>
+  <li><a href="#location-and-scale-family" id="toc-location-and-scale-family" class="nav-link" data-scroll-target="#location-and-scale-family">Location and Scale Family</a>
+  <ul>
+  <li><a href="#location-family" id="toc-location-family" class="nav-link" data-scroll-target="#location-family">Location Family</a></li>
+  <li><a href="#scale-family" id="toc-scale-family" class="nav-link" data-scroll-target="#scale-family">Scale Family</a></li>
+  <li><a href="#location-scale-family" id="toc-location-scale-family" class="nav-link" data-scroll-target="#location-scale-family">Location-Scale Family</a>
+  <ul class="collapse">
+  <li><a href="#block-13" id="toc-block-13" class="nav-link" data-scroll-target="#block-13">Block 13</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#computation-of-probability-by-computer-simulation" id="toc-computation-of-probability-by-computer-simulation" class="nav-link" data-scroll-target="#computation-of-probability-by-computer-simulation">Computation of Probability by Computer Simulation</a>
+  <ul>
+  <li><a href="#block-14-simulation-to-estimate-mathbbpx2-for-x-sim-exponential1." id="toc-block-14-simulation-to-estimate-mathbbpx2-for-x-sim-exponential1." class="nav-link" data-scroll-target="#block-14-simulation-to-estimate-mathbbpx2-for-x-sim-exponential1.">Block 14: Simulation to estimate <span class="math inline">\(\mathbb{P}(X&gt;2)\)</span> for <span class="math inline">\(X \sim Exponential(1)\)</span>.</a></li>
+  </ul></li>
+  <li><a href="#limiting-distribution-of-the-sample-minimum-and-maximum" id="toc-limiting-distribution-of-the-sample-minimum-and-maximum" class="nav-link" data-scroll-target="#limiting-distribution-of-the-sample-minimum-and-maximum">Limiting Distribution of the Sample Minimum and Maximum</a>
+  <ul>
+  <li><a href="#block-15-limiting-distributions-of-ny_1-theta-and-ny_n-theta." id="toc-block-15-limiting-distributions-of-ny_1-theta-and-ny_n-theta." class="nav-link" data-scroll-target="#block-15-limiting-distributions-of-ny_1-theta-and-ny_n-theta.">Block 15: Limiting distributions of <span class="math inline">\(n(Y_1-\theta)\)</span> and <span class="math inline">\(n(Y_n-\theta)\)</span>.</a></li>
+  <li><a href="#block-16-sampling-distributions-of-y_1-and-z_n-ny_1---theta-for-different-n." id="toc-block-16-sampling-distributions-of-y_1-and-z_n-ny_1---theta-for-different-n." class="nav-link" data-scroll-target="#block-16-sampling-distributions-of-y_1-and-z_n-ny_1---theta-for-different-n.">Block 16: Sampling distributions of <span class="math inline">\(Y_1\)</span> and <span class="math inline">\(Z_n = n(Y_1 - \theta)\)</span> for different <span class="math inline">\(n\)</span>.</a></li>
+  </ul></li>
+  <li><a href="#teachers-corner" id="toc-teachers-corner" class="nav-link" data-scroll-target="#teachers-corner">Teacher’s Corner</a>
+  <ul>
+  <li><a href="#confusion-about-the-equality-of-two-random-variables" id="toc-confusion-about-the-equality-of-two-random-variables" class="nav-link" data-scroll-target="#confusion-about-the-equality-of-two-random-variables">Confusion about the Equality of Two Random Variables</a>
+  <ul class="collapse">
+  <li><a href="#block-17" id="toc-block-17" class="nav-link" data-scroll-target="#block-17">Block 17</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#tutorial-problems" id="toc-tutorial-problems" class="nav-link" data-scroll-target="#tutorial-problems">Tutorial Problems</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Chapter 4: Random Variable Generation and Applications</h1>
+<p class="subtitle lead">Companion code: run every R block of the chapter in your browser</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div id="webr-status">
+Loading…
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>How to use this page
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>The blocks are in the <strong>same order as in the book</strong>. They share one R session, so <strong>run them from top to bottom</strong>: later blocks use objects created earlier.</li>
+<li>Press <strong>Run</strong> under a block. The first run takes a few seconds while R starts in your browser. Nothing is installed on your device.</li>
+<li>You can edit a block (for example, make the number of replications smaller) and press <strong>Run</strong> again.</li>
+<li>Blocks marked ⏱ are long simulations. Reduce the number of replications first, or run them in RStudio.</li>
+<li>Look for the <strong>▶ Try it</strong> boxes: small applets (no R needed) to play with the ideas of the chapter.</li>
+<li>Prefer RStudio? <a href="code/ch4_code.R" download="ch4_code.R">Download all the code of this chapter</a>.</li>
+</ul>
+</div>
+</div>
+<section id="computing-probabilities-using-simulation" class="level2">
+<h2 class="anchored" data-anchor-id="computing-probabilities-using-simulation">Computing Probabilities using Simulation</h2>
+<section id="block-1" class="level4">
+<h4 class="anchored" data-anchor-id="block-1">Block 1</h4>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">=</span> <span class="dv">10</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span>n                  <span class="co"># Number of hats</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>m <span class="ot">=</span> <span class="dv">1000</span>                 <span class="co"># Number of experiments</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>out <span class="ot">=</span> <span class="fu">matrix</span>(<span class="at">data =</span> <span class="cn">NA</span>, <span class="at">ncol =</span> n, <span class="at">nrow =</span> m)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>m){</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  out[i, ] <span class="ot">=</span> <span class="fu">sample</span>(x, <span class="at">size =</span> <span class="fu">length</span>(x), <span class="at">replace =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>s <span class="ot">=</span> <span class="fu">numeric</span>(m)           <span class="co"># Storing the number of success</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>m){</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span>(<span class="fu">sum</span>(x <span class="sc">==</span> out[i,]) <span class="sc">&gt;</span> <span class="dv">0</span>)   <span class="co"># if at least one hat assigned correctly</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    s[i] <span class="ot">=</span> <span class="dv">1</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>prob <span class="ot">=</span> <span class="fu">sum</span>(s)<span class="sc">/</span>m</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">"Computed probability by simulation: "</span>, prob))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="block-2" class="level4">
+<h4 class="anchored" data-anchor-id="block-2">Block 2</h4>
+<div class="slow">
+<p>⏱ Long simulation: it can take several minutes in the browser. Try a smaller number of replications first.</p>
+</div>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">=</span> <span class="fu">seq</span>(<span class="dv">1</span>, <span class="dv">70</span>, <span class="at">by =</span> <span class="dv">1</span>)   <span class="co"># varying sample size </span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">=</span> <span class="dv">10000</span> </span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>prob_sim <span class="ot">=</span> <span class="fu">numeric</span>(<span class="at">length =</span> <span class="fu">length</span>(n)) </span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>prob_exact <span class="ot">=</span> <span class="dv">1</span><span class="sc">-</span>(<span class="dv">1-1</span><span class="sc">/</span>n)<span class="sc">^</span>n </span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(j <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(n)){ </span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span>n[j] </span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">=</span> <span class="fu">matrix</span>(<span class="at">data =</span> <span class="cn">NA</span>, <span class="at">ncol =</span> n[j], <span class="at">nrow =</span> m)     </span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>m){ </span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    out[i, ] <span class="ot">=</span> <span class="fu">sample</span>(x, <span class="at">size =</span> <span class="fu">length</span>(x), <span class="at">replace =</span> <span class="cn">FALSE</span>) </span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">=</span> <span class="fu">numeric</span>(m)    <span class="co"># Storing the number of success </span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>m){ </span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span>(<span class="fu">sum</span>(x<span class="sc">==</span>out[i,])<span class="sc">&gt;</span><span class="dv">0</span>) </span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>      s[i] <span class="ot">=</span> <span class="dv">1</span> </span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  } </span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  prob_sim[j] <span class="ot">=</span> <span class="fu">sum</span>(s)<span class="sc">/</span>m </span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>} </span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(n, prob_exact, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">3</span>,  </span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>     <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="fl">0.5</span>,<span class="fl">0.8</span>), <span class="at">ylab =</span> <span class="st">""</span>, <span class="at">lty =</span> <span class="dv">2</span>) </span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(n, prob_sim, <span class="at">col =</span> <span class="st">"blue"</span>, <span class="at">type =</span> <span class="st">"l"</span>,  </span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>      <span class="at">pch =</span> <span class="dv">20</span>, <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">lty =</span> <span class="dv">1</span>) </span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"topright"</span>, <span class="at">legend =</span> <span class="fu">c</span>(<span class="st">"Exact prob"</span>, <span class="st">"Simulation"</span>),  </span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>       <span class="at">lwd=</span><span class="fu">c</span>(<span class="dv">3</span>,<span class="dv">2</span>), <span class="at">col =</span> <span class="fu">c</span>(<span class="st">"red"</span>,<span class="st">"blue"</span>), <span class="at">bty =</span> <span class="st">"n"</span>, <span class="at">lty =</span> <span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<figure class="book-fig figure">
+<img src="figs/ch4/ch4_fig_Ch4_hat_exp.png" loading="lazy" alt="Figure of the book" style="width:100%" class="figure-img">
+<figcaption>
+Outcome of the hat experiment. We compute the probability that at least one person gets her hat back as a function of <span class="math inline">\(n\)</span>. The probabilities are approximated based on <span class="math inline">\(m = 1000\)</span> simulated experiments using the <code>sample</code> function for <span class="math inline">\(n = 1, 2, \ldots, 70\)</span>.
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="probability-integral-transform" class="level2">
+<h2 class="anchored" data-anchor-id="probability-integral-transform">Probability Integral Transform</h2>
+<figure class="book-fig figure">
+<img src="figs/ch4/ch4_fig_Ch4_inverse_transform_hook.png" loading="lazy" alt="Figure of the book" style="width:100%" class="figure-img">
+<figcaption>
+The probability integral transform in pictures. Each filled circle on the vertical axis is a value <span class="math inline">\(u \in (0,1)\)</span>; the dashed arrows go across to the CDF and down to the <span class="math inline">\(x\)</span>-axis, where the triangle marks <span class="math inline">\(x = F^{-1}(u)\)</span>. (a) For <span class="math inline">\(F(x) = x^3\)</span>, equally spaced values of <span class="math inline">\(u\)</span> produce values of <span class="math inline">\(x\)</span> that crowd near <span class="math inline">\(1\)</span>, where the PDF <span class="math inline">\(f(x) = 3x^2\)</span> is largest. (b) For the Binomial<span class="math inline">\((3, 0.3)\)</span> distribution, the CDF is a step function and <span class="math inline">\(X\)</span> is the smallest <span class="math inline">\(x\)</span> with <span class="math inline">\(F(x) \geq u\)</span>; the height of each jump equals <span class="math inline">\(\mathbb{P}(X = x)\)</span>.
+</figcaption>
+</figure>
+<section id="simulation-from-continuous-random-variables" class="level3">
+<h3 class="anchored" data-anchor-id="simulation-from-continuous-random-variables">Simulation from Continuous Random Variables</h3>
+<section id="block-3" class="level4">
+<h4 class="anchored" data-anchor-id="block-3">Block 3</h4>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>f <span class="ot">=</span> <span class="cf">function</span>(x){                 <span class="co"># PDF (note the support of X)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">3</span><span class="sc">*</span>x<span class="sc">^</span><span class="dv">2</span>)<span class="sc">*</span>(<span class="dv">0</span><span class="sc">&lt;</span>x)<span class="sc">*</span>(x<span class="sc">&lt;=</span><span class="dv">1</span>) </span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>} </span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>F <span class="ot">=</span> <span class="cf">function</span>(x){                 <span class="co"># Define the CDF </span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  (x<span class="sc">^</span><span class="dv">3</span>)<span class="sc">*</span>(<span class="dv">0</span><span class="sc">&lt;=</span>x)<span class="sc">*</span>(x<span class="sc">&lt;</span><span class="dv">1</span>) <span class="sc">+</span> <span class="dv">1</span><span class="sc">*</span>(x<span class="sc">&gt;=</span><span class="dv">1</span>) </span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>} </span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">2</span>))              <span class="co"># four plots </span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">f</span>(x), <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="sc">-</span><span class="fl">0.5</span>, <span class="fl">1.5</span>, <span class="at">main =</span> <span class="st">"PDF"</span>, </span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">cex.lab =</span> <span class="fl">1.4</span>) </span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="st">"blue"</span>,<span class="at">cex =</span> <span class="fl">1.2</span>) </span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="st">"blue"</span>,<span class="at">cex =</span> <span class="fl">1.2</span>) </span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">F</span>(x), <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="sc">-</span><span class="fl">0.5</span>, <span class="fl">1.5</span>, <span class="at">main =</span> <span class="st">"CDF"</span>, </span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">cex.lab =</span> <span class="fl">1.4</span>) </span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="st">"blue"</span>,<span class="at">cex =</span> <span class="fl">1.2</span>) </span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="st">"blue"</span>,<span class="at">cex =</span> <span class="fl">1.2</span>) </span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>n <span class="ot">=</span> <span class="dv">10000</span>                     <span class="co"># sample size  </span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>u <span class="ot">=</span> <span class="fu">runif</span>(<span class="at">n =</span> n)              <span class="co"># simulate from uniform (0,1) </span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> u<span class="sc">^</span>(<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>)                   <span class="co"># inverse transform </span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(u, <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">1.2</span>), </span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>     <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">cex.lab =</span> <span class="fl">1.4</span>) </span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">dunif</span>(x), <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">add=</span> <span class="cn">TRUE</span>) </span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(x, <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">1.2</span>),  </span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>     <span class="at">ylim=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="fl">3.1</span>), <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">cex.lab =</span> <span class="fl">1.4</span>) </span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">f</span>(x), <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<figure class="book-fig figure">
+<img src="figs/ch4/ch4_fig_Ch4_Integral_Transform.png" loading="lazy" alt="Figure of the book" style="width:100%" class="figure-img">
+<figcaption>
+Simulation of random variables using the Probability Integral Transformation: From the PDF, CDF has been computed. A set of <span class="math inline">\(n\)</span> Uniform<span class="math inline">\((0,1)\)</span> random numbers have been simulated using the <code>runif()</code> function in R and then they are transformed using the inverse of CDF to obtain the observations from <span class="math inline">\(X\)</span>. In the top panel, the PDF (Eqn.) and CDF (Eqn.) are plotted. In the bottom panel, the histogram of simulated Uniform<span class="math inline">\((0,1)\)</span> random variables (<span class="math inline">\(u\)</span>) and the realization of random variables (<span class="math inline">\(x\)</span>) are plotted. The PDFs are overlaid for reference.
+</figcaption>
+</figure>
+</section>
+</section>
+</section>
+<section id="simulation-from-discrete-probability-distributions" class="level2">
+<h2 class="anchored" data-anchor-id="simulation-from-discrete-probability-distributions">Simulation from Discrete Probability Distributions</h2>
+<section id="discrete-uniform-distribution" class="level3">
+<h3 class="anchored" data-anchor-id="discrete-uniform-distribution">Discrete Uniform Distribution</h3>
+<section id="block-4-r-code-simulation-of-discrete-uniform-random-numbers" class="level4">
+<h4 class="anchored" data-anchor-id="block-4-r-code-simulation-of-discrete-uniform-random-numbers">Block 4: R Code: Simulation of Discrete Uniform Random Numbers</h4>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>)) </span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>n <span class="ot">=</span> <span class="dv">5</span>                     <span class="co"># number of values {0,...,n-1}</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>M <span class="ot">=</span> <span class="dv">100000</span>                <span class="co"># number of replications </span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> <span class="fu">numeric</span>(<span class="at">length =</span> M) </span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>M) { </span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  u <span class="ot">=</span> <span class="fu">runif</span>(<span class="at">n =</span> <span class="dv">1</span>, <span class="at">min =</span> <span class="dv">0</span>, <span class="at">max =</span> <span class="dv">1</span>) </span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  x[i] <span class="ot">=</span> <span class="fu">floor</span>(n<span class="sc">*</span>u)       <span class="co"># simulation from target CDF </span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>} </span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(x)                   <span class="co"># first few simulated values</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(x)                  <span class="co"># frequency of events </span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>prob_vals <span class="ot">=</span> <span class="fu">table</span>(x)<span class="sc">/</span>M    <span class="co"># estimated proportion of events </span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"The sample proportions are </span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">table</span>(x)<span class="sc">/</span>M) </span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="dv">0</span><span class="sc">:</span>(n<span class="dv">-1</span>), prob_vals, <span class="at">type =</span> <span class="st">"h"</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">xlab =</span> <span class="st">"x"</span>, </span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>     <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">ylim=</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="fl">0.5</span>), <span class="at">ylab =</span> <span class="st">"P(X=x)"</span>, <span class="at">cex.lab =</span> <span class="fl">1.4</span>) </span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(<span class="dv">0</span><span class="sc">:</span>(n<span class="dv">-1</span>), prob_vals, <span class="at">col =</span> <span class="st">"blue"</span>, <span class="at">pch =</span><span class="dv">19</span>,<span class="at">cex=</span><span class="fl">1.4</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span><span class="dv">0</span>,<span class="at">lwd=</span><span class="dv">2</span>,<span class="at">col=</span><span class="st">"grey"</span>,<span class="at">lty=</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="simulation-from-bernoullip-distribution" class="level3">
+<h3 class="anchored" data-anchor-id="simulation-from-bernoullip-distribution">Simulation from Bernoulli<span class="math inline">\((p)\)</span> Distribution</h3>
+<section id="block-5" class="level4">
+<h4 class="anchored" data-anchor-id="block-5">Block 5</h4>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>p <span class="ot">=</span> <span class="fl">0.3</span>                               <span class="co"># probability of success</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>n <span class="ot">=</span> <span class="dv">20</span>                                <span class="co"># number of throws</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> <span class="fu">numeric</span>(<span class="at">length =</span> n)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n){</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  u <span class="ot">=</span> <span class="fu">runif</span>(<span class="at">n =</span> <span class="dv">1</span>, <span class="at">min =</span> <span class="dv">0</span>, <span class="at">max =</span> <span class="dv">1</span>)  <span class="co"># simulate from U(0,1)</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  x[i] <span class="ot">=</span> (u <span class="sc">&lt;=</span> p)                     <span class="co"># store 0 or 1</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(x)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="simulation-from-binomialnp-distribution" class="level3">
+<h3 class="anchored" data-anchor-id="simulation-from-binomialnp-distribution">Simulation from Binomial<span class="math inline">\((n,p)\)</span> Distribution</h3>
+<section id="block-6-r-code-simulation-from-binomialnp-distribution" class="level4">
+<h4 class="anchored" data-anchor-id="block-6-r-code-simulation-from-binomialnp-distribution">Block 6: R Code: Simulation from Binomial<span class="math inline">\((n,p)\)</span> distribution</h4>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">=</span> <span class="dv">5</span>                                      <span class="co"># number of throws</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>p <span class="ot">=</span> <span class="fl">0.3</span>                                    <span class="co"># success probability</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> <span class="dv">0</span><span class="sc">:</span>n                                    <span class="co"># support of X</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>binom_prob <span class="ot">=</span> <span class="fu">choose</span>(n,x)<span class="sc">*</span>p<span class="sc">^</span>x<span class="sc">*</span>(<span class="dv">1</span><span class="sc">-</span>p)<span class="sc">^</span>(n<span class="sc">-</span>x)   <span class="co"># exact probabilities</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>M <span class="ot">=</span> <span class="dv">10</span><span class="sc">^</span><span class="dv">4</span>                                   <span class="co"># number of observations</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">=</span> <span class="fu">numeric</span>(<span class="at">length =</span> M)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>M){                             </span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  v <span class="ot">=</span> <span class="fu">numeric</span>(<span class="at">length =</span> n)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span>(j <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n){</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    u <span class="ot">=</span> <span class="fu">runif</span>(<span class="at">n =</span> <span class="dv">1</span>)                       <span class="co"># simulation from U(0,1)</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    v[j] <span class="ot">=</span> <span class="fu">as.numeric</span>(u <span class="sc">&lt;=</span> p)              <span class="co"># simulation: Bernoulli(p)</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  obs[i] <span class="ot">=</span> <span class="fu">sum</span>(v)                          <span class="co"># Summing n Bernoulli(p)</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(obs)</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>approx_prob <span class="ot">=</span> <span class="fu">as.numeric</span>(<span class="fu">table</span>(<span class="fu">factor</span>(obs, <span class="at">levels =</span> x))<span class="sc">/</span>M) <span class="co"># proportion of {X=x}</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x, approx_prob, <span class="at">type =</span> <span class="st">"h"</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">lwd =</span> <span class="dv">3</span>,</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>     <span class="at">cex.lab =</span> <span class="fl">1.4</span>, <span class="at">ylab =</span> <span class="st">"P(X = x)"</span>,</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="fu">paste</span>(<span class="st">"n = "</span>, n, <span class="st">","</span>, <span class="st">"p = "</span>, p))</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(x, binom_prob, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="st">"blue"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">cex =</span> <span class="dv">2</span>)</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(x, approx_prob, <span class="at">pch =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">cex =</span> <span class="dv">3</span>)</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"topright"</span>, <span class="fu">c</span>(<span class="st">"exact probability"</span>, <span class="st">"sample proportion"</span>),</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>       <span class="at">col =</span> <span class="fu">c</span>(<span class="st">"blue"</span>, <span class="st">"red"</span>), <span class="at">pch =</span> <span class="fu">c</span>(<span class="dv">19</span>, <span class="dv">1</span>), <span class="at">bty =</span> <span class="st">"n"</span>, </span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>       <span class="at">cex =</span> <span class="fl">1.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<figure class="book-fig figure">
+<img src="figs/ch4/ch4_fig_Ch4_Binom_n_p_.png" loading="lazy" alt="Figure of the book" style="width:100%" class="figure-img">
+<figcaption>
+Starting from the <span class="math inline">\(Uniform(0,1)\)</span> random variables, <span class="math inline">\(M = 10^4\)</span> observations from the Binomial<span class="math inline">\((5, 0.3)\)</span> distribution are obtained. The blue dot represents the exact binomial probability according to the formula. The red circle indicates the sample proportion of occurrence of the events <span class="math inline">\(\{X = x\}\)</span> for <span class="math inline">\(x \in \{0,1,2,\dots,n\}\)</span>. It is evident from the simulation that the realizations are indeed from the binomial distribution with <span class="math inline">\(n = 5\)</span> and <span class="math inline">\(p = 0.3\)</span>.
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="simulation-from-geometricp-distribution" class="level3">
+<h3 class="anchored" data-anchor-id="simulation-from-geometricp-distribution">Simulation from Geometric<span class="math inline">\((p)\)</span> Distribution</h3>
+<figure class="book-fig figure">
+<img src="figs/ch4/ch4_fig_Ch4_Coin_toss_to_real_line.png" loading="lazy" alt="Figure of the book" style="width:100%" class="figure-img">
+<figcaption>
+The sample space <span class="math inline">\(\mathcal{S} = \{H, TH, TTH, TTTH, \dots\}\)</span> of the experiment, where each outcome (elementary event) is mapped to a real number by the random variable <span class="math inline">\(X\)</span>. The outcome <span class="math inline">\(H\)</span> maps to the point <span class="math inline">\(X=1\)</span>, <span class="math inline">\(TH\)</span> maps to <span class="math inline">\(X=2\)</span>, <span class="math inline">\(TTH\)</span> maps to <span class="math inline">\(X=3\)</span>, <span class="math inline">\(TTTH\)</span> maps to <span class="math inline">\(X=4\)</span>, and so on — each outcome landing on a distinct point on the number line, illustrating <span class="math inline">\(X\)</span> as a function from the sample space <span class="math inline">\(\mathcal{S}\)</span> to the set of real numbers <span class="math inline">\(\mathbb{R}\)</span>.
+</figcaption>
+</figure>
+<section id="block-7" class="level4">
+<h4 class="anchored" data-anchor-id="block-7">Block 7</h4>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">=</span> <span class="dv">1000</span>                        <span class="co"># sample size</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>p <span class="ot">=</span> <span class="fl">0.5</span>                         <span class="co"># fix p</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>u <span class="ot">=</span> <span class="fu">runif</span>(<span class="at">n =</span> n)                <span class="co"># simulation from U(0,1)</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> <span class="fu">ceiling</span>(<span class="fu">log</span>(<span class="dv">1</span><span class="sc">-</span>u)<span class="sc">/</span><span class="fu">log</span>(<span class="dv">1</span><span class="sc">-</span>p))  <span class="co"># inverse transformation for x</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(x)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+</section>
+<section id="simulation-using-transformation-rules" class="level2">
+<h2 class="anchored" data-anchor-id="simulation-using-transformation-rules">Simulation using Transformation Rules</h2>
+<section id="block-8-r-code-simulation-from-gammanlambda-distribution-with-lambda-1beta" class="level4">
+<h4 class="anchored" data-anchor-id="block-8-r-code-simulation-from-gammanlambda-distribution-with-lambda-1beta">Block 8: R Code: Simulation from <span class="math inline">\(Gamma(n,\lambda)\)</span> distribution with <span class="math inline">\(\lambda = 1/\beta\)</span></h4>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">=</span> <span class="dv">5</span>                           <span class="co"># shape parameter</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>beta <span class="ot">=</span> <span class="dv">3</span>                        <span class="co"># scale parameter</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>m <span class="ot">=</span> <span class="dv">1000</span>                        <span class="co"># number of samples</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>))</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>f <span class="ot">=</span> <span class="cf">function</span>(x){                <span class="co"># PDF</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dgamma</span>(x, <span class="at">shape =</span> n, <span class="at">rate =</span> <span class="dv">1</span><span class="sc">/</span>beta)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> <span class="fu">numeric</span>(<span class="at">length =</span> m)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>( i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>m){</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  u <span class="ot">=</span> <span class="fu">runif</span>(<span class="at">n =</span> n)              <span class="co"># simulate from U(0,1)</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  x[i] <span class="ot">=</span> <span class="fu">sum</span>(<span class="sc">-</span>beta<span class="sc">*</span><span class="fu">log</span>(<span class="dv">1</span><span class="sc">-</span>u))    <span class="co"># inverse transformation</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(x, <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">col =</span> <span class="st">"lightgrey"</span>,</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>     <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">main =</span> <span class="fu">expression</span>(<span class="fu">Gamma</span>(n,beta)), </span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>     <span class="at">cex.lab =</span> <span class="fl">1.4</span>)</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">f</span>(x), <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"topright"</span>, <span class="at">legend =</span> <span class="fu">c</span>(<span class="st">"n = 5"</span>, <span class="fu">expression</span>(beta<span class="sc">==</span><span class="dv">3</span>)), </span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>       <span class="at">bty =</span> <span class="st">"n"</span>, <span class="at">cex =</span> <span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="simulation-using-slice-sampling" class="level3">
+<h3 class="anchored" data-anchor-id="simulation-using-slice-sampling">Simulation using Slice Sampling</h3>
+</section>
+<section id="the-basic-procedure" class="level3">
+<h3 class="anchored" data-anchor-id="the-basic-procedure">The Basic Procedure</h3>
+</section>
+<section id="theoretical-justification-via-augmentation" class="level3">
+<h3 class="anchored" data-anchor-id="theoretical-justification-via-augmentation">Theoretical Justification via Augmentation</h3>
+</section>
+<section id="algorithm" class="level3">
+<h3 class="anchored" data-anchor-id="algorithm">Algorithm</h3>
+</section>
+<section id="theoretical-setup" class="level3">
+<h3 class="anchored" data-anchor-id="theoretical-setup">Theoretical Setup</h3>
+<section id="block-9-slice-sampling-for-fx-e-x" class="level4">
+<h4 class="anchored" data-anchor-id="block-9-slice-sampling-for-fx-e-x">Block 9: Slice Sampling for <span class="math inline">\(f(x) = e^{-x}\)</span></h4>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>f <span class="ot">=</span> <span class="cf">function</span>(x){</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dexp</span>(x)                             <span class="co"># Exponential(1) density</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(f, <span class="sc">-</span><span class="dv">1</span>, <span class="dv">5</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>) <span class="co"># plot the target density</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>m <span class="ot">=</span> <span class="dv">1000</span>                              <span class="co"># number of iterations</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>u <span class="ot">=</span> <span class="fu">numeric</span>(m)                        <span class="co"># storage for vertical samples</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> <span class="fu">numeric</span>(m)                        <span class="co"># storage for horizontal samples</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>x[<span class="dv">1</span>] <span class="ot">=</span> <span class="dv">4</span>                              <span class="co"># initial value of x</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>u[<span class="dv">1</span>] <span class="ot">=</span> <span class="fl">0.3</span>                            <span class="co"># initial value of u</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span>m){</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  u[i] <span class="ot">=</span> <span class="fu">runif</span>(<span class="at">n =</span> <span class="dv">1</span>, <span class="at">min =</span> <span class="dv">0</span>, <span class="at">max =</span> <span class="fu">f</span>(x[i<span class="dv">-1</span>]))  <span class="co"># vertical sampling</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  x[i] <span class="ot">=</span> <span class="fu">runif</span>(<span class="at">n =</span> <span class="dv">1</span>, <span class="at">min =</span> <span class="dv">0</span>, <span class="at">max =</span> <span class="sc">-</span><span class="fu">log</span>(u[i])) <span class="co"># horizontal sampling from slice</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> x[(m<span class="sc">/</span><span class="dv">2</span>)<span class="sc">:</span>m]          <span class="co"># burn-in: discard first half of the chain</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(x, <span class="at">probability =</span> <span class="cn">TRUE</span>)           <span class="co"># histogram of retained samples</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(f, <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)  <span class="co"># target PDF</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<figure class="book-fig figure">
+<img src="figs/ch4/ch4_fig_Ch4_Slice_Sampling_exponential.png" loading="lazy" alt="Figure of the book" style="width:100%" class="figure-img">
+<figcaption>
+Slice sampling applied to the Exponential<span class="math inline">\((1)\)</span> distribution with <span class="math inline">\(f(x) = e^{-x}, 0&lt;x&lt;\infty\)</span>, and zero otherwise. The histogram of the retained samples (the first half of the <span class="math inline">\(m = 1000\)</span> iterations is discarded as burn-in) closely approximates the theoretical density (red curve), validating the correctness of the slice sampling algorithm.
+</figcaption>
+</figure>
+</section>
+<section id="block-10-slice-sampling-for-fx-sin2x" class="level4">
+<h4 class="anchored" data-anchor-id="block-10-slice-sampling-for-fx-sin2x">Block 10: Slice Sampling for <span class="math inline">\(f(x) = \sin^2(x)\)</span></h4>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>f <span class="ot">=</span> <span class="cf">function</span>(x) <span class="fu">sin</span>(x)<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span>(x <span class="sc">&gt;=</span> <span class="dv">0</span>)<span class="sc">*</span>(x <span class="sc">&lt;=</span> pi)  <span class="co"># target density</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1515</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>m <span class="ot">=</span> <span class="dv">6</span>                                         <span class="co"># number of iterations</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>))</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> <span class="fu">numeric</span>(m <span class="sc">+</span> <span class="dv">1</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>u <span class="ot">=</span> <span class="fu">numeric</span>(m)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>x[<span class="dv">1</span>] <span class="ot">=</span> <span class="fl">0.5</span>                                        <span class="co"># initial value</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>m){</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  u[i] <span class="ot">=</span> <span class="fu">runif</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="fu">f</span>(x[i]))                     <span class="co"># vertical sampling</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  slice_x   <span class="ot">=</span> <span class="fu">seq</span>(<span class="dv">0</span>, pi, <span class="at">length =</span> <span class="dv">10000</span>)</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  slice_set <span class="ot">=</span> slice_x[<span class="fu">f</span>(slice_x) <span class="sc">&gt;=</span> u[i]]          <span class="co"># slice set</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>  x[i<span class="sc">+</span><span class="dv">1</span>]   <span class="ot">=</span> <span class="fu">sample</span>(slice_set, <span class="dv">1</span>)            <span class="co"># horizontal sampling</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">curve</span>(<span class="fu">f</span>(x), <span class="dv">0</span>, pi, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">ylab =</span> <span class="st">"f(x)"</span>,</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>        <span class="at">main =</span> <span class="fu">paste</span>(<span class="st">"Iteration"</span>, i))             <span class="co"># target density</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">polygon</span>(<span class="fu">c</span>(slice_set, <span class="fu">rev</span>(slice_set)),</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>          <span class="fu">c</span>(<span class="fu">f</span>(slice_set), <span class="fu">rep</span>(u[i], <span class="fu">length</span>(slice_set))),</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>          <span class="at">col =</span> <span class="st">"yellow"</span>, <span class="at">border =</span> <span class="cn">NA</span>)            <span class="co"># slice set</span></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">curve</span>(<span class="fu">f</span>(x), <span class="dv">0</span>, pi, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">add =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abline</span>(<span class="at">h =</span> u[i], <span class="at">col =</span> <span class="st">"purple"</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">lwd =</span> <span class="dv">2</span>)       <span class="co"># level u_i</span></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">points</span>(x[i], <span class="fu">f</span>(x[i]), <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="st">"blue"</span>, <span class="at">cex =</span> <span class="fl">1.5</span>)  <span class="co"># current x_i</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">points</span>(x[i<span class="sc">+</span><span class="dv">1</span>], u[i], <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="st">"darkgreen"</span>, <span class="at">cex =</span> <span class="fl">1.5</span>) <span class="co"># new x_(i+1)</span></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(u, <span class="dv">3</span>); <span class="fu">round</span>(x, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<figure class="book-fig figure">
+<img src="figs/ch4/ch4_fig_Ch4_Slice_Sampling_arcsin.png" loading="lazy" alt="Figure of the book" style="width:100%" class="figure-img">
+<figcaption>
+Six consecutive iterations of the slice sampling algorithm applied to <span class="math inline">\(f(x) = \sin^2(x)\)</span> on <span class="math inline">\([0, \pi]\)</span>. Red curve: target density <span class="math inline">\(f(x) = \sin^2(x)\)</span>. Blue point: current state <span class="math inline">\(x_i\)</span> on the curve. Purple dashed line: sampled horizontal level <span class="math inline">\(u_i\)</span>. Yellow shaded region: slice set <span class="math inline">\(\mathcal{S}_i = \{x : f(x) \geq u_i\}\)</span>, the region where the density lies above <span class="math inline">\(u_i\)</span>. Green point: newly sampled state <span class="math inline">\(x_{i+1}\)</span>, drawn uniformly from <span class="math inline">\(\mathcal{S}_i\)</span>.
+</figcaption>
+</figure>
+<figure class="book-fig figure">
+<img src="figs/ch4/ch4_fig_Ch4_Slice_Sampling_arcsin_final.png" loading="lazy" alt="Figure of the book" style="width:100%" class="figure-img">
+<figcaption>
+Histogram of <span class="math inline">\(2500\)</span> samples generated by slice sampling from <span class="math inline">\(f(x) = \sin^2(x)\)</span> on <span class="math inline">\([0,\pi]\)</span> (after burn-in of <span class="math inline">\(2500\)</span> iterations), overlaid with the normalized theoretical density (red curve). The close agreement confirms that the algorithm correctly targets <span class="math inline">\(f(x)\)</span>.
+</figcaption>
+</figure>
+</section>
+<section id="block-11-r-code-simulation-from-normal-using-slice-sampling" class="level4">
+<h4 class="anchored" data-anchor-id="block-11-r-code-simulation-from-normal-using-slice-sampling">Block 11: R Code: Simulation from normal using Slice Sampling</h4>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">=</span> <span class="dv">3</span>                            <span class="co"># population mean</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>sigma <span class="ot">=</span> <span class="dv">1</span>                         <span class="co"># population sd</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>f <span class="ot">=</span> <span class="cf">function</span>(x){                  <span class="co"># normal density function</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">1</span><span class="sc">/</span>(<span class="fu">sqrt</span>(<span class="dv">2</span><span class="sc">*</span>pi<span class="sc">*</span>sigma<span class="sc">^</span><span class="dv">2</span>)))<span class="sc">*</span><span class="fu">exp</span>(<span class="sc">-</span>(x<span class="sc">-</span>mu)<span class="sc">^</span><span class="dv">2</span><span class="sc">/</span>(<span class="dv">2</span><span class="sc">*</span>sigma<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>a <span class="ot">=</span> <span class="dv">2</span>; b <span class="ot">=</span> <span class="dv">8</span>                      <span class="co"># f(x)&gt;0 on [a,b]</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>n <span class="ot">=</span> <span class="dv">1000</span>                          <span class="co"># sample to be simulated</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> <span class="fu">rep</span>(<span class="cn">NA</span>, n)                    <span class="co"># array for storing values</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n) {</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span>(i <span class="sc">==</span> <span class="dv">1</span>){                     <span class="co"># first step</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    x[i] <span class="ot">=</span> <span class="fu">runif</span>(<span class="dv">1</span>, a, b)</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">=</span> <span class="fu">runif</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="fu">f</span>(x[i]))</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># simulation from pre-image</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>  x[i<span class="sc">+</span><span class="dv">1</span>] <span class="ot">=</span> <span class="fu">runif</span>(<span class="dv">1</span>, mu <span class="sc">-</span> <span class="fu">sqrt</span>(<span class="sc">-</span><span class="dv">2</span><span class="sc">*</span><span class="fu">log</span>(<span class="fu">sqrt</span>(<span class="dv">2</span><span class="sc">*</span>pi)<span class="sc">*</span>y)),  </span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>                 mu <span class="sc">+</span> <span class="fu">sqrt</span>(<span class="sc">-</span><span class="dv">2</span><span class="sc">*</span><span class="fu">log</span>(<span class="fu">sqrt</span>(<span class="dv">2</span><span class="sc">*</span>pi)<span class="sc">*</span>y)))</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(x, <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">col =</span> <span class="st">"grey"</span>, </span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>     <span class="at">breaks =</span> <span class="dv">40</span>, <span class="at">main =</span> <span class="st">" "</span>)                 <span class="co"># draw histogram</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">f</span>(x), <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">add=</span> <span class="cn">TRUE</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"topright"</span>, <span class="at">legend =</span> <span class="fu">expression</span>(<span class="fu">N</span>(<span class="dv">3</span>,<span class="dv">1</span>)), <span class="at">lwd=</span><span class="dv">3</span>, </span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>       <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">bty=</span><span class="st">"n"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<figure class="book-fig figure">
+<img src="figs/ch4/ch4_fig_Ch4_Slice_Sampling.png" loading="lazy" alt="Figure of the book" style="width:100%" class="figure-img">
+<figcaption>
+Simulation of the observations from the normal distribution with mean <span class="math inline">\(\mu\)</span> and variance <span class="math inline">\(1\)</span>. The reader is encouraged to execute the code with different values of <span class="math inline">\(\mu\)</span>. Compute the inverse image for the normal distribution <span class="math inline">\(\mathcal{N}(0,\sigma^2)\)</span> for general <span class="math inline">\(\sigma\)</span>.
+</figcaption>
+</figure>
+</section>
+</section>
+</section>
+<section id="simulating-a-constrained-multivariate-distribution-an-interesting-use-of-transformation" class="level2">
+<h2 class="anchored" data-anchor-id="simulating-a-constrained-multivariate-distribution-an-interesting-use-of-transformation">Simulating a Constrained Multivariate Distribution: An Interesting Use of Transformation</h2>
+<section id="block-12-r-code-simulation-of-dependent-multivariate-distribution" class="level4">
+<h4 class="anchored" data-anchor-id="block-12-r-code-simulation-of-dependent-multivariate-distribution">Block 12: R Code: Simulation of dependent multivariate distribution</h4>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>f_y1 <span class="ot">=</span> <span class="cf">function</span>(y1){</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="dv">2</span><span class="sc">*</span>y1<span class="sc">*</span>(<span class="dv">0</span><span class="sc">&lt;</span>y1)<span class="sc">*</span>(y1<span class="sc">&lt;</span><span class="dv">1</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>f_y2 <span class="ot">=</span> <span class="cf">function</span>(y2){</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="dv">4</span><span class="sc">*</span>y2<span class="sc">^</span><span class="dv">3</span><span class="sc">*</span>(<span class="dv">0</span><span class="sc">&lt;</span>y2)<span class="sc">*</span>(y2<span class="sc">&lt;</span><span class="dv">1</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>f_y3 <span class="ot">=</span> <span class="cf">function</span>(y3){</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="dv">6</span><span class="sc">*</span>y3<span class="sc">^</span><span class="dv">5</span><span class="sc">*</span>(<span class="dv">0</span><span class="sc">&lt;</span>y3)<span class="sc">*</span>(y3<span class="sc">&lt;</span><span class="dv">1</span>)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>n <span class="ot">=</span> <span class="dv">10000</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>m <span class="ot">=</span> <span class="dv">2</span>       <span class="co"># sample from Y1</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>u <span class="ot">=</span> <span class="fu">runif</span>(<span class="at">n =</span> n)</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>y1 <span class="ot">=</span> u<span class="sc">^</span>(<span class="dv">1</span><span class="sc">/</span>m)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>m <span class="ot">=</span> <span class="dv">4</span>       <span class="co"># sample from Y2</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>u <span class="ot">=</span> <span class="fu">runif</span>(<span class="at">n =</span> n)</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>y2 <span class="ot">=</span> u<span class="sc">^</span>(<span class="dv">1</span><span class="sc">/</span>m)</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>m <span class="ot">=</span> <span class="dv">6</span>       <span class="co"># sample from Y3</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>u <span class="ot">=</span> <span class="fu">runif</span>(<span class="at">n =</span> n)</span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>y3 <span class="ot">=</span> u<span class="sc">^</span>(<span class="dv">1</span><span class="sc">/</span>m)</span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">3</span>))</span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(y1, <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">xlab =</span> <span class="fu">expression</span>(y[<span class="dv">1</span>]),</span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="fu">expression</span>(f[Y[<span class="dv">1</span>]](y[<span class="dv">1</span>])), <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">cex.main =</span> <span class="fl">1.5</span>)</span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(f_y1, <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(y2, <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">xlab =</span> <span class="fu">expression</span>(y[<span class="dv">2</span>]),</span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="fu">expression</span>(f[Y[<span class="dv">2</span>]](y[<span class="dv">2</span>])), <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">cex.main =</span> <span class="fl">1.5</span>)</span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(f_y2, <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(y3, <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">xlab =</span> <span class="fu">expression</span>(y[<span class="dv">3</span>]),</span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="fu">expression</span>(f[Y[<span class="dv">3</span>]](y[<span class="dv">3</span>])), <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">cex.main =</span> <span class="fl">1.5</span>)</span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(f_y3, <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a>x3 <span class="ot">=</span> y3</span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a>x2 <span class="ot">=</span> y2<span class="sc">*</span>y3</span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a>x1 <span class="ot">=</span> y1<span class="sc">*</span>y2<span class="sc">*</span>y3</span>
+<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a>f_x1 <span class="ot">=</span> <span class="cf">function</span>(x1){</span>
+<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a>  <span class="dv">6</span><span class="sc">*</span>x1<span class="sc">*</span>(<span class="dv">1</span><span class="sc">-</span>x1<span class="sc">^</span><span class="dv">2</span>)<span class="sc">^</span><span class="dv">2</span><span class="sc">*</span>(<span class="dv">0</span><span class="sc">&lt;</span>x1)<span class="sc">*</span>(x1<span class="sc">&lt;</span><span class="dv">1</span>)</span>
+<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a>f_x2 <span class="ot">=</span> <span class="cf">function</span>(x2){</span>
+<span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a>  <span class="dv">12</span><span class="sc">*</span>x2<span class="sc">^</span><span class="dv">3</span><span class="sc">*</span>(<span class="dv">1</span><span class="sc">-</span>x2<span class="sc">^</span><span class="dv">2</span>)<span class="sc">*</span>(<span class="dv">0</span><span class="sc">&lt;</span>x2)<span class="sc">*</span>(x2<span class="sc">&lt;</span><span class="dv">1</span>)</span>
+<span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-51"><a href="#cb12-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-52"><a href="#cb12-52" aria-hidden="true" tabindex="-1"></a>f_x3 <span class="ot">=</span> <span class="cf">function</span>(x3){</span>
+<span id="cb12-53"><a href="#cb12-53" aria-hidden="true" tabindex="-1"></a>  <span class="dv">6</span><span class="sc">*</span>x3<span class="sc">^</span><span class="dv">5</span><span class="sc">*</span>(<span class="dv">0</span><span class="sc">&lt;</span>x3)<span class="sc">*</span>(x3<span class="sc">&lt;</span><span class="dv">1</span>)</span>
+<span id="cb12-54"><a href="#cb12-54" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-55"><a href="#cb12-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-56"><a href="#cb12-56" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(x1, <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">main =</span> <span class="fu">expression</span>(f[X[<span class="dv">1</span>]](x[<span class="dv">1</span>])),</span>
+<span id="cb12-57"><a href="#cb12-57" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="fu">expression</span>(x[<span class="dv">1</span>]), <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">cex.main =</span> <span class="fl">1.5</span>)</span>
+<span id="cb12-58"><a href="#cb12-58" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(f_x1, <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb12-59"><a href="#cb12-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-60"><a href="#cb12-60" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(x2, <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">main =</span> <span class="fu">expression</span>(f[X[<span class="dv">2</span>]](x[<span class="dv">2</span>])),</span>
+<span id="cb12-61"><a href="#cb12-61" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="fu">expression</span>(x[<span class="dv">2</span>]), <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">cex.main =</span> <span class="fl">1.5</span>)</span>
+<span id="cb12-62"><a href="#cb12-62" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(f_x2, <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb12-63"><a href="#cb12-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-64"><a href="#cb12-64" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(x3, <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">main =</span> <span class="fu">expression</span>(f[X[<span class="dv">3</span>]](x[<span class="dv">3</span>])),</span>
+<span id="cb12-65"><a href="#cb12-65" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="fu">expression</span>(x[<span class="dv">3</span>]), <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">cex.main =</span> <span class="fl">1.5</span>)</span>
+<span id="cb12-66"><a href="#cb12-66" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(f_x3, <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<figure class="book-fig figure">
+<img src="figs/ch4/ch4_fig_Ch4_multi_transform.png" loading="lazy" alt="Figure of the book" style="width:100%" class="figure-img">
+<figcaption>
+Simulated distributions of <span class="math inline">\(Y_1\)</span>, <span class="math inline">\(Y_2\)</span>, and <span class="math inline">\(Y_3\)</span> and the corresponding reconstructed variables <span class="math inline">\(X_1\)</span>, <span class="math inline">\(X_2\)</span>, and <span class="math inline">\(X_3\)</span>. Histograms represent the simulated samples, while the overlaid curves show the respective theoretical marginal probability density functions.
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="location-and-scale-family" class="level2">
+<h2 class="anchored" data-anchor-id="location-and-scale-family">Location and Scale Family</h2>
+<section id="location-family" class="level3">
+<h3 class="anchored" data-anchor-id="location-family">Location Family</h3>
+</section>
+<section id="scale-family" class="level3">
+<h3 class="anchored" data-anchor-id="scale-family">Scale Family</h3>
+</section>
+<section id="location-scale-family" class="level3">
+<h3 class="anchored" data-anchor-id="location-scale-family">Location-Scale Family</h3>
+<section id="block-13" class="level4">
+<h4 class="anchored" data-anchor-id="block-13">Block 13</h4>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>generate_log <span class="ot">=</span> <span class="cf">function</span>(<span class="at">n =</span> <span class="dv">10</span>, <span class="at">mu =</span> <span class="dv">1</span>, <span class="at">beta =</span> <span class="dv">2</span>){</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">=</span> n                        <span class="co"># number of random values</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  mu <span class="ot">=</span> mu                      <span class="co"># location parameter</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  beta <span class="ot">=</span> beta                  <span class="co"># scale parameter</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span>(beta <span class="sc">&lt;=</span> <span class="dv">0</span>){</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="st">"Invalid scale parameter"</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  u <span class="ot">=</span> <span class="fu">runif</span>(n, <span class="at">min =</span> <span class="dv">0</span>, <span class="at">max =</span> <span class="dv">1</span>)  <span class="co"># simulate from U(0,1)</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">=</span> mu <span class="sc">+</span> beta <span class="sc">*</span> <span class="fu">log</span>(u<span class="sc">/</span>(<span class="dv">1</span><span class="sc">-</span>u))    <span class="co"># probability integral transform</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(x)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">=</span> <span class="dv">5</span>                         <span class="co"># location parameter</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>beta <span class="ot">=</span> <span class="dv">3</span>                       <span class="co"># scale parameter</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>))</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> <span class="fu">generate_log</span>(<span class="at">n =</span> <span class="dv">10000</span>, <span class="at">mu =</span> <span class="dv">5</span>, <span class="at">beta =</span> <span class="dv">3</span>)</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(x, <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="fl">0.08</span>), <span class="at">breaks =</span> <span class="dv">30</span>,</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">"Probability Integral Transform"</span>, <span class="at">col =</span> <span class="st">"lightblue"</span>)</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>logistic_pdf <span class="ot">=</span> <span class="cf">function</span>(x){</span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">1</span><span class="sc">/</span>beta)<span class="sc">*</span>(<span class="fu">exp</span>(<span class="sc">-</span>(x<span class="sc">-</span>mu)<span class="sc">/</span>beta))<span class="sc">/</span>(<span class="dv">1</span><span class="sc">+</span><span class="fu">exp</span>(<span class="sc">-</span>(x<span class="sc">-</span>mu)<span class="sc">/</span>beta))<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">logistic_pdf</span>(x), <span class="sc">-</span><span class="dv">20</span>, <span class="dv">30</span>, <span class="at">lwd=</span><span class="dv">3</span>, <span class="at">col =</span> <span class="st">"red"</span>, </span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>      <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>y <span class="ot">=</span> <span class="fu">rlogis</span>(<span class="at">n =</span> <span class="dv">10000</span>, <span class="at">location =</span> <span class="dv">5</span>, <span class="at">scale =</span> <span class="dv">3</span>)  <span class="co"># using inbuilt fn</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(y, <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">main =</span> <span class="st">"Generated using R"</span>,</span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>     <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">col =</span> <span class="st">"lightblue"</span>)</span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">logistic_pdf</span>(x), <span class="sc">-</span><span class="dv">20</span>, <span class="dv">30</span>, <span class="at">lwd=</span><span class="dv">3</span>, <span class="at">lty =</span> <span class="dv">2</span>, </span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>      <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">add =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<figure class="book-fig figure">
+<img src="figs/ch4/ch4_fig_Ch4_location.png" loading="lazy" alt="Figure of the book" style="width:100%" class="figure-img">
+<figcaption>
+Simulation from the logistic distribution function. The location and scale parameters are fixed as <span class="math inline">\(\mu = 5\)</span> and <span class="math inline">\(\beta = 3\)</span>, respectively. The left plot is generated using <span class="math inline">\(n = 10000\)</span> random samples simulated by the probability integral transform, and the right panel is obtained by simulating <span class="math inline">\(n = 10000\)</span> random samples using the <code>rlogis()</code> function in R. The exact PDF is overlaid for reference.
+</figcaption>
+</figure>
+</section>
+</section>
+</section>
+<section id="computation-of-probability-by-computer-simulation" class="level2">
+<h2 class="anchored" data-anchor-id="computation-of-probability-by-computer-simulation">Computation of Probability by Computer Simulation</h2>
+<section id="block-14-simulation-to-estimate-mathbbpx2-for-x-sim-exponential1." class="level4">
+<h4 class="anchored" data-anchor-id="block-14-simulation-to-estimate-mathbbpx2-for-x-sim-exponential1.">Block 14: Simulation to estimate <span class="math inline">\(\mathbb{P}(X&gt;2)\)</span> for <span class="math inline">\(X \sim Exponential(1)\)</span>.</h4>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">3</span>))</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>f <span class="ot">=</span> <span class="cf">function</span>(x){</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">exp</span>(<span class="sc">-</span>x)<span class="sc">*</span>(x <span class="sc">&gt;=</span> <span class="dv">0</span>)                  <span class="co"># Exponential(1) density</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">f</span>(x), <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">3</span>, <span class="at">cex.lab =</span> <span class="fl">1.5</span>)</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="dv">2</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"blue"</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="co"># exact probability P(X &gt; 2), it is also numerically evaluated</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>exact_prob <span class="ot">=</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">integrate</span>(f, <span class="dv">0</span>, <span class="dv">2</span>)<span class="sc">$</span>value</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(exact_prob)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>M <span class="ot">=</span> <span class="dv">10000</span>                           <span class="co"># number of replications</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>est_prob <span class="ot">=</span> <span class="fu">numeric</span>(<span class="at">length =</span> M)      <span class="co"># storage for estimated prob</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>se_prob  <span class="ot">=</span> <span class="fu">numeric</span>(<span class="at">length =</span> M)      <span class="co"># storage for estimated SE</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(m <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>M){                      <span class="co"># loop on number of repetitions</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>  u <span class="ot">=</span> <span class="fu">runif</span>(<span class="at">n =</span> m)                  <span class="co"># simulate from U(0,1)</span></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">=</span> <span class="sc">-</span><span class="fu">log</span>(<span class="dv">1</span> <span class="sc">-</span> u)                   <span class="co"># simulate from Exponential(1)</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>  est_prob[m] <span class="ot">=</span> <span class="fu">sum</span>(x <span class="sc">&gt;</span> <span class="dv">2</span>)<span class="sc">/</span>m        <span class="co"># estimate of p</span></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>  se_prob[m]  <span class="ot">=</span> <span class="fu">sqrt</span>(est_prob[m]<span class="sc">*</span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>                       (<span class="dv">1</span> <span class="sc">-</span> est_prob[m])<span class="sc">/</span>m)<span class="co"># estimated SE</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="dv">1</span><span class="sc">:</span>M, est_prob, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">col =</span> <span class="st">"darkgrey"</span>,</span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>     <span class="at">ylab =</span> <span class="st">""</span>, <span class="at">cex.lab =</span> <span class="fl">1.5</span>)      <span class="co"># plot estimated probability</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> exact_prob, <span class="at">col =</span> <span class="st">"blue"</span>,</span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>       <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">lwd =</span> <span class="dv">3</span>)            <span class="co"># true probability</span></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"topright"</span>,</span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a>       <span class="at">legend =</span> <span class="fu">c</span>(<span class="fu">expression</span>(<span class="fu">widehat</span>(p[n])), <span class="st">"p"</span>),</span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>       <span class="at">col    =</span> <span class="fu">c</span>(<span class="st">"darkgrey"</span>, <span class="st">"blue"</span>), <span class="at">lwd    =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>), </span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a>       <span class="at">lty =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">bty =</span> <span class="st">"n"</span>, <span class="at">cex =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>))</span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="dv">1</span><span class="sc">:</span>M, se_prob, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">col =</span> <span class="st">"red"</span>,</span>
+<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a>     <span class="at">ylab =</span> <span class="st">""</span>, <span class="at">cex.lab =</span> <span class="fl">1.5</span>)      <span class="co"># plot estimated SE</span></span>
+<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"topright"</span>,</span>
+<span id="cb14-37"><a href="#cb14-37" aria-hidden="true" tabindex="-1"></a>       <span class="at">legend =</span> <span class="fu">expression</span>(<span class="fu">widehat</span>(SE)<span class="sc">~</span>(<span class="fu">widehat</span>(p[n]))),</span>
+<span id="cb14-38"><a href="#cb14-38" aria-hidden="true" tabindex="-1"></a>       <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">bty =</span> <span class="st">"n"</span>, <span class="at">cex =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<figure class="book-fig figure">
+<img src="figs/ch4/ch4_fig_Ch4_SE_hat_Exponential.png" loading="lazy" alt="Figure of the book" style="width:100%" class="figure-img">
+<figcaption>
+The left panel depicts the PDF of the exponential random variable with rate <span class="math inline">\(\lambda = 1\)</span>. We are interested in computing the area under the curve to the right of the vertical dotted line. In the middle panel, we see that as the number of simulations increases, the sample proportion <span class="math inline">\(\widehat{p}_n\)</span> converges to the true proportion <span class="math inline">\(p = e^{-2} \approx 0.135\)</span>, depicted using the horizontal blue dashed line. In the right panel, we plot the estimated standard error <span class="math inline">\(\widehat{SE}(\widehat{p}_n)\)</span>; as the sample size increases, the standard error approaches zero.
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="limiting-distribution-of-the-sample-minimum-and-maximum" class="level2">
+<h2 class="anchored" data-anchor-id="limiting-distribution-of-the-sample-minimum-and-maximum">Limiting Distribution of the Sample Minimum and Maximum</h2>
+<div class="applet" data-applet="minmax">
+
+</div>
+<section id="block-15-limiting-distributions-of-ny_1-theta-and-ny_n-theta." class="level4">
+<h4 class="anchored" data-anchor-id="block-15-limiting-distributions-of-ny_1-theta-and-ny_n-theta.">Block 15: Limiting distributions of <span class="math inline">\(n(Y_1-\theta)\)</span> and <span class="math inline">\(n(Y_n-\theta)\)</span>.</h4>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>theta <span class="ot">=</span> <span class="dv">2</span>                    <span class="co"># true parameter</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>n <span class="ot">=</span> <span class="dv">50</span>                       <span class="co"># sample size</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>M <span class="ot">=</span> <span class="dv">10000</span>                    <span class="co"># number of replications</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>z_min <span class="ot">=</span> <span class="fu">numeric</span>(M)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>z_max <span class="ot">=</span> <span class="fu">numeric</span>(M)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>M){</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">=</span> theta <span class="sc">+</span> <span class="fu">rexp</span>(<span class="at">n =</span> n, <span class="at">rate =</span> <span class="dv">1</span>)   <span class="co"># first density, x &gt; theta</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  z_min[i] <span class="ot">=</span> n<span class="sc">*</span>(<span class="fu">min</span>(x) <span class="sc">-</span> theta)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">=</span> theta <span class="sc">-</span> <span class="fu">rexp</span>(<span class="at">n =</span> n, <span class="at">rate =</span> <span class="dv">1</span>)   <span class="co"># second density, x &lt; theta</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  z_max[i] <span class="ot">=</span> n<span class="sc">*</span>(<span class="fu">max</span>(y) <span class="sc">-</span> theta)</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(z_min, <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">breaks =</span> <span class="dv">40</span>, <span class="at">col =</span> <span class="st">"grey90"</span>,</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="fu">expression</span>(<span class="fu">n</span>(Y[<span class="dv">1</span>] <span class="sc">-</span> theta)), <span class="at">xlab =</span> <span class="st">"z"</span>)</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">exp</span>(<span class="sc">-</span>x), <span class="dv">0</span>, <span class="dv">10</span>, <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">lwd =</span> <span class="dv">2</span>)  <span class="co"># Exp(1) density</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(z_max, <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">breaks =</span> <span class="dv">40</span>, <span class="at">col =</span> <span class="st">"grey90"</span>,</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="fu">expression</span>(<span class="fu">n</span>(Y[n] <span class="sc">-</span> theta)), <span class="at">xlab =</span> <span class="st">"w"</span>)</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">exp</span>(x), <span class="sc">-</span><span class="dv">10</span>, <span class="dv">0</span>, <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">lwd =</span> <span class="dv">2</span>)   <span class="co"># density e^w, w &lt; 0</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(z_min); <span class="fu">mean</span>(z_max)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<figure class="book-fig figure">
+<img src="figs/ch4/ch4_fig_Ch4_minmax_limit.png" loading="lazy" alt="Figure of the book" style="width:100%" class="figure-img">
+<figcaption>
+Simulated distributions of <span class="math inline">\(n(Y_1-\theta)\)</span> and <span class="math inline">\(n(Y_n-\theta)\)</span> for <span class="math inline">\(\theta = 2\)</span>, <span class="math inline">\(n = 50\)</span> and <span class="math inline">\(M = 10000\)</span> replications. The solid curves are the <span class="math inline">\(Exp(1)\)</span> density <span class="math inline">\(e^{-z}\)</span>, <span class="math inline">\(z&gt;0\)</span>, and its mirror image <span class="math inline">\(e^{w}\)</span>, <span class="math inline">\(w&lt;0\)</span>.
+</figcaption>
+</figure>
+</section>
+<section id="block-16-sampling-distributions-of-y_1-and-z_n-ny_1---theta-for-different-n." class="level4">
+<h4 class="anchored" data-anchor-id="block-16-sampling-distributions-of-y_1-and-z_n-ny_1---theta-for-different-n.">Block 16: Sampling distributions of <span class="math inline">\(Y_1\)</span> and <span class="math inline">\(Z_n = n(Y_1 - \theta)\)</span> for different <span class="math inline">\(n\)</span>.</h4>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>theta <span class="ot">=</span> <span class="dv">3</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>n_vals <span class="ot">=</span> <span class="fu">seq</span>(<span class="dv">10</span>, <span class="dv">200</span>, <span class="at">by =</span> <span class="dv">10</span>)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>y_1 <span class="ot">=</span> <span class="fu">numeric</span>(<span class="at">length =</span> <span class="fu">length</span>(n_vals))</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(n_vals)){</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">=</span> n_vals[i]</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">=</span> <span class="fu">rexp</span>(<span class="at">n =</span> n, <span class="at">rate =</span> <span class="dv">1</span>) <span class="sc">+</span> theta</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  y_1[i] <span class="ot">=</span> <span class="fu">min</span>(x)</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>))</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(n_vals, y_1, <span class="at">xlab =</span> <span class="st">"n"</span>, <span class="at">cex.lab =</span> <span class="fl">1.5</span>, <span class="at">type =</span> <span class="st">"b"</span>,</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>     <span class="at">ylab =</span> <span class="fu">expression</span>(Y[<span class="dv">1</span>]), <span class="at">col =</span> <span class="st">"black"</span>, <span class="at">pch =</span> <span class="dv">19</span>)</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> theta, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Y_1 is a random variable for every n. So, instead of looking</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a><span class="co"># at a single simulated realization for every n, we look at the</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a><span class="co"># sampling distribution of Y_1, which shrinks as n increases.</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>rep <span class="ot">=</span> <span class="dv">1000</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>y_1 <span class="ot">=</span> <span class="fu">matrix</span>(<span class="at">data =</span> <span class="cn">NA</span>, <span class="at">nrow =</span> rep, <span class="at">ncol =</span> <span class="fu">length</span>(n_vals))</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>z <span class="ot">=</span> <span class="fu">matrix</span>(<span class="at">data =</span> <span class="cn">NA</span>, <span class="at">nrow =</span> rep, <span class="at">ncol =</span> <span class="fu">length</span>(n_vals))</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(j <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(n_vals)){</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">=</span> n_vals[j]</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>rep){</span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>    x <span class="ot">=</span> <span class="fu">rexp</span>(<span class="at">n =</span> n, <span class="at">rate =</span> <span class="dv">1</span>) <span class="sc">+</span> theta</span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>    y_1[i,j] <span class="ot">=</span> <span class="fu">min</span>(x)</span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>    z[i,j] <span class="ot">=</span> n<span class="sc">*</span>(y_1[i,j] <span class="sc">-</span> theta)</span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(y_1, <span class="at">col =</span> <span class="st">"grey90"</span>, <span class="at">xlab =</span> <span class="st">"n"</span>, <span class="at">ylab =</span> <span class="fu">expression</span>(Y[<span class="dv">1</span>]), <span class="at">cex.lab =</span> <span class="fl">1.5</span>,</span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>        <span class="at">names =</span> n_vals, <span class="at">las =</span> <span class="dv">2</span>)</span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> theta, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(z, <span class="at">col =</span> <span class="st">"grey90"</span>, <span class="at">xlab =</span> <span class="st">"n"</span>, <span class="at">ylab =</span> <span class="fu">expression</span>(Z[n]), <span class="at">cex.lab =</span> <span class="fl">1.5</span>,</span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a>        <span class="at">names =</span> n_vals, <span class="at">las =</span> <span class="dv">2</span>)</span>
+<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a>sel <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>)          <span class="co"># columns for n = 10, 50, 100, 200</span></span>
+<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">4</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">1</span>))</span>
+<span id="cb16-40"><a href="#cb16-40" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(j <span class="cf">in</span> sel){</span>
+<span id="cb16-41"><a href="#cb16-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">hist</span>(y_1[,j], <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">main =</span> <span class="fu">paste</span>(<span class="st">"n = "</span>, n_vals[j]),</span>
+<span id="cb16-42"><a href="#cb16-42" aria-hidden="true" tabindex="-1"></a>       <span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>), <span class="at">xlab =</span> <span class="fu">expression</span>(y[<span class="dv">1</span>]), <span class="at">col =</span> <span class="st">"grey90"</span>,</span>
+<span id="cb16-43"><a href="#cb16-43" aria-hidden="true" tabindex="-1"></a>       <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="at">by =</span> <span class="fl">0.02</span>))</span>
+<span id="cb16-44"><a href="#cb16-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abline</span>(<span class="at">v =</span> theta, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb16-45"><a href="#cb16-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">legend</span>(<span class="st">"topright"</span>, <span class="at">legend =</span> <span class="fu">c</span>(<span class="fu">expression</span>(<span class="fu">paste</span>(<span class="st">"simulated "</span>, Y[<span class="dv">1</span>])), <span class="fu">expression</span>(theta <span class="sc">==</span> <span class="dv">3</span>)),</span>
+<span id="cb16-46"><a href="#cb16-46" aria-hidden="true" tabindex="-1"></a>         <span class="at">fill =</span> <span class="fu">c</span>(<span class="st">"grey90"</span>, <span class="cn">NA</span>), <span class="at">border =</span> <span class="fu">c</span>(<span class="st">"black"</span>, <span class="cn">NA</span>),</span>
+<span id="cb16-47"><a href="#cb16-47" aria-hidden="true" tabindex="-1"></a>         <span class="at">lty =</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="dv">2</span>), <span class="at">lwd =</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="dv">2</span>), <span class="at">bty =</span> <span class="st">"n"</span>, <span class="at">cex =</span> <span class="fl">1.1</span>)</span>
+<span id="cb16-48"><a href="#cb16-48" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-49"><a href="#cb16-49" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(j <span class="cf">in</span> sel){</span>
+<span id="cb16-50"><a href="#cb16-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">hist</span>(z[,j], <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">main =</span> <span class="fu">paste</span>(<span class="st">"n = "</span>, n_vals[j]),</span>
+<span id="cb16-51"><a href="#cb16-51" aria-hidden="true" tabindex="-1"></a>       <span class="at">xlab =</span> <span class="fu">expression</span>(z[n]), <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">col =</span> <span class="st">"grey90"</span>)</span>
+<span id="cb16-52"><a href="#cb16-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">curve</span>(<span class="fu">exp</span>(<span class="sc">-</span>x), <span class="at">from =</span> <span class="dv">0</span>, <span class="at">to =</span> <span class="dv">10</span>, <span class="at">add =</span> <span class="cn">TRUE</span>, <span class="at">lwd =</span> <span class="dv">2</span>)  <span class="co"># Exp(1)</span></span>
+<span id="cb16-53"><a href="#cb16-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">legend</span>(<span class="st">"topright"</span>, <span class="at">legend =</span> <span class="fu">c</span>(<span class="fu">expression</span>(<span class="fu">paste</span>(<span class="st">"simulated "</span>, Z[n])), <span class="st">"Exp(1) density"</span>),</span>
+<span id="cb16-54"><a href="#cb16-54" aria-hidden="true" tabindex="-1"></a>         <span class="at">fill =</span> <span class="fu">c</span>(<span class="st">"grey90"</span>, <span class="cn">NA</span>), <span class="at">border =</span> <span class="fu">c</span>(<span class="st">"black"</span>, <span class="cn">NA</span>),</span>
+<span id="cb16-55"><a href="#cb16-55" aria-hidden="true" tabindex="-1"></a>         <span class="at">lty =</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="dv">1</span>), <span class="at">lwd =</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="dv">2</span>), <span class="at">bty =</span> <span class="st">"n"</span>, <span class="at">cex =</span> <span class="fl">1.1</span>)</span>
+<span id="cb16-56"><a href="#cb16-56" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-57"><a href="#cb16-57" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">colMeans</span>(z), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<figure class="book-fig figure">
+<img src="figs/ch4/ch4_fig_Ch4_min_single_path.png" loading="lazy" alt="Figure of the book" style="width:100%" class="figure-img">
+<figcaption>
+One simulated value of <span class="math inline">\(Y_1 = \min(X_1, \cdots, X_n)\)</span> for every <span class="math inline">\(n\)</span>, with <span class="math inline">\(\theta = 3\)</span> (dashed line). A single path comes down towards <span class="math inline">\(\theta\)</span> but is not monotone, since <span class="math inline">\(Y_1\)</span> is random for every <span class="math inline">\(n\)</span>.
+</figcaption>
+</figure>
+<figure class="book-fig figure">
+<img src="figs/ch4/ch4_fig_Ch4_min_boxplots.png" loading="lazy" alt="Figure of the book" style="width:100%" class="figure-img">
+<figcaption>
+Boxplots of <span class="math inline">\(1000\)</span> simulated values of <span class="math inline">\(Y_1\)</span> (left) and of <span class="math inline">\(Z_n = n(Y_1 - \theta)\)</span> (right) for <span class="math inline">\(n = 10, 20, \cdots, 200\)</span> and <span class="math inline">\(\theta = 3\)</span>. The distribution of <span class="math inline">\(Y_1\)</span> collapses to <span class="math inline">\(\theta\)</span>; the distribution of <span class="math inline">\(Z_n\)</span> does not change with <span class="math inline">\(n\)</span>.
+</figcaption>
+</figure>
+<figure class="book-fig figure">
+<img src="figs/ch4/ch4_fig_Ch4_min_hist.png" loading="lazy" alt="Figure of the book" style="width:100%" class="figure-img">
+<figcaption>
+Histograms of <span class="math inline">\(1000\)</span> simulated values of <span class="math inline">\(Y_1\)</span> (top row, on the fixed range <span class="math inline">\([3, 4]\)</span>) and of <span class="math inline">\(Z_n = n(Y_1 - \theta)\)</span> (bottom row, with the <span class="math inline">\(Exp(1)\)</span> density <span class="math inline">\(e^{-z}\)</span>) for <span class="math inline">\(n = 10, 50, 100, 200\)</span> and <span class="math inline">\(\theta = 3\)</span>. The distribution of <span class="math inline">\(Y_1\)</span> shrinks towards <span class="math inline">\(\theta\)</span>; the distribution of <span class="math inline">\(Z_n\)</span> is the same for every <span class="math inline">\(n\)</span>.
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="teachers-corner" class="level2">
+<h2 class="anchored" data-anchor-id="teachers-corner">Teacher’s Corner</h2>
+<section id="confusion-about-the-equality-of-two-random-variables" class="level3">
+<h3 class="anchored" data-anchor-id="confusion-about-the-equality-of-two-random-variables">Confusion about the Equality of Two Random Variables</h3>
+<section id="block-17" class="level4">
+<h4 class="anchored" data-anchor-id="block-17">Block 17</h4>
+<div class="webr-chunk">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> <span class="fu">rnorm</span>(<span class="dv">1</span>); y <span class="ot">=</span> <span class="fu">rnorm</span>(<span class="dv">1</span>) </span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>x <span class="sc">==</span> y </span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>n <span class="ot">=</span> <span class="dv">1000</span> </span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>TF <span class="ot">=</span> <span class="fu">numeric</span>(<span class="at">length =</span> n) </span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n){ </span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    x <span class="ot">=</span> <span class="fu">rnorm</span>(<span class="dv">1</span>) </span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    y <span class="ot">=</span> <span class="fu">rnorm</span>(<span class="dv">1</span>) </span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    TF[i] <span class="ot">=</span> (x <span class="sc">==</span> y)</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>} </span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>prob <span class="ot">=</span> <span class="fu">mean</span>(TF); <span class="fu">print</span>(prob) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+</section>
+<section id="tutorial-problems" class="level2">
+<h2 class="anchored" data-anchor-id="tutorial-problems">Tutorial Problems</h2>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<script type="module" src="webr-runner.js"></script>
+<script src="applets.js"></script>
+
+
+
+
+</body></html>

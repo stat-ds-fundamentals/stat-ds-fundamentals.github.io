@@ -1,0 +1,21 @@
+.webr-bar { display: flex; gap: .75rem; align-items: center; margin: .25rem 0 .5rem; }
+.webr-run { padding: .3rem 1rem; border: 1px solid #333; background: #fff; border-radius: 4px; cursor: pointer; }
+.webr-run:disabled { opacity: .6; cursor: wait; }
+.webr-hint { font-size: .8rem; color: #666; }
+.webr-out:empty { display: none; }
+.webr-out { background: #f7f7f7; border-left: 3px solid #999; padding: .5rem; font-size: .85rem; max-height: 22rem; overflow: auto; }
+.webr-figs canvas { max-width: 100%; height: auto; border: 1px solid #ddd; margin: .25rem 0; }
+.slow { font-size: .9rem; border-left: 3px solid #b58900; padding: .3rem .6rem; background: #fffbea; margin: .3rem 0; }
+#webr-status { font-size: .9rem; color: #555; position: sticky; top: 0; background: #fff; padding: .3rem 0; z-index: 10; }
+.book-fig { margin: .75rem 0 1.5rem; }
+.book-fig figcaption { font-size: .85rem; color: #555; }
+
+.applet { border: 1px solid #333; border-radius: 6px; padding: .6rem .8rem; margin: 1rem 0 1.5rem; background: #fcfcfc; }
+.applet h5 { margin: 0 0 .3rem; font-size: 1rem; }
+.applet .anote { font-size: .9rem; margin: 0 0 .4rem; }
+.applet .actl { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; margin-bottom: .4rem; font-size: .9rem; }
+.applet .actl input[type=range] { width: 160px; vertical-align: middle; }
+.applet .actl button { padding: .2rem .7rem; border: 1px solid #333; background: #fff; border-radius: 4px; cursor: pointer; }
+.applet canvas { width: 100%; display: block; margin: .2rem 0; }
+.applet .alegend { font-size: .8rem; display: flex; flex-wrap: wrap; gap: .2rem .9rem; margin: 0 0 .3rem; }
+.applet .aout { font-size: .9rem; margin: .3rem 0 0; }
