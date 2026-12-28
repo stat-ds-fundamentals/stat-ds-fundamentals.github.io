@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every shape becomes uniform: F(X) ~ U(0,1)</title>
+<meta name="description" content="An animated explainer of the probability integral transform. Data from an exponential, a gamma and a normal distribution rise from their histograms to their CDF curves and move across to a probability axis, where the heights pile up into flat histograms, showing that F(X) follows Uniform(0,1) whatever the shape of the data. Soft pastel pink panels with a cartoon brain mascot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Caveat:wght@600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f6d5c8;--panel:#fff6f1;--ink:#5a2238;--mut:#8a5a66;--line:#ecc2b4;--dot:#f2a516;--exp:#f0736a;--gam:#2fa99a;--nor:#4f8fd6;--pink:#f7a8c0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(circle at 12% 8%,#fbe4da 0,transparent 40%) no-repeat;color:var(--ink);font:16px/1.55 Quicksand,system-ui,sans-serif;font-weight:500;overflow-x:clip}
+h1,h2{font-family:"Caveat Brush",Caveat,cursive;font-weight:400;line-height:1.05;margin:0}
+button,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--dot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1240px;margin:0 auto;padding:26px 16px 8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:16px;align-items:center}
+@media(max-width:700px){header{grid-template-columns:minmax(0,1fr)}header .mascot{max-width:200px;justify-self:center}}
+header .mascot{width:100%}
+header h1{font-size:clamp(38px,6vw,64px)}
+header h1 em{font-style:normal;color:var(--exp)}
+header p{max-width:72ch;color:var(--mut);margin:10px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:22px;height:4px;border-radius:2px;display:inline-block}
+</style>
+<header>
+<div>
+<h1>Push any data through its own CDF and you get <em>uniform</em> numbers</h1>
+<button class="btn" id="guide" type="button" aria-pressed="false" style="margin-top:14px;font-size:18px;padding:10px 22px">🎧 Hear me out</button>
+<p>Each golden dot is one data value X. It rises from the histogram to the dark curve, which is the CDF F(x) of its distribution, and then moves across to the probability axis on the right. The height where it lands is u = F(X).</p>
+<div class="legend">
+<span><i style="background:var(--ink)"></i>dark curve: the CDF F(x)</span>
+<span><i style="background:var(--dot);height:10px;width:10px;border-radius:50%"></i>golden dot: one data value X</span>
+<span><i style="background:var(--mut)"></i>right axis: u = F(X), from 0 to 1</span>
+</div>
+</div>
+<svg class="mascot" viewBox="0 0 260 230" role="img" aria-label="A cartoon brain thinking">
+<g stroke="#5a2238" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M104 160 l-10 40 M150 160 l10 40 M84 200 h14 M156 200 h14" fill="none"/>
+<path d="M60 122 q-30 -6 -36 -30" fill="none"/>
+<path d="M198 120 q26 10 22 -24" fill="none"/>
+<path d="M60 120 c-30 -10 -24 -58 8 -60 c-2 -30 40 -46 58 -24 c16 -24 62 -16 62 14 c34 0 40 46 14 58 c14 26 -16 56 -44 44 c-12 22 -52 22 -62 0 c-26 12 -56 -10 -36 -32z" fill="#f7a8c0"/>
+<path d="M92 64 q10 14 -2 26 M140 46 q-4 18 10 26 M176 86 q-16 4 -18 20 M96 136 q12 -10 26 -2 M70 98 q14 0 18 12 M150 146 q4 -12 18 -12" fill="none" stroke-width="2.5" opacity=".55"/>
+<ellipse cx="112" cy="104" rx="16" ry="18" fill="#fff"/><ellipse cx="150" cy="104" rx="16" ry="18" fill="#fff"/>
+<circle cx="118" cy="100" r="7" fill="#5a2238" stroke="none"/><circle cx="156" cy="100" r="7" fill="#5a2238" stroke="none"/>
+<path d="M118 136 q10 -6 22 0" fill="none"/>
+<circle cx="96" cy="126" r="7" fill="#f0736a" stroke="none" opacity=".45"/><circle cx="168" cy="126" r="7" fill="#f0736a" stroke="none" opacity=".45"/>
+</g>
+<g font-family="Caveat Brush, cursive" font-size="34" fill="#5a2238"><text x="214" y="46">?</text></g>
+</svg>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:10px 16px 40px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.p{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:12px 12px 8px;box-shadow:0 6px 0 #ecbfae}
+.p h2{font-size:30px}
+.p .sub{font-size:13px;color:var(--mut);margin:2px 0 6px}
+canvas{display:block;width:100%}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+.btn{border:2px solid var(--ink);background:var(--exp);color:#fff;border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer;font-weight:700}
+.btn.alt{background:var(--panel);color:var(--ink);border-color:var(--ink)}
+.ctl label{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px}
+.ctl input[type=range]{width:140px;accent-color:var(--dot)}
+.count{color:var(--mut);font-size:14px;margin-left:auto}
+.tip{margin:0 0 14px;font-size:16px;background:var(--panel);border:2px dashed var(--line);border-radius:16px;padding:10px 14px}
+.tip.on{border:2px solid var(--exp)}
+.p.landed canvas{animation:pop .6s ease}@keyframes pop{50%{transform:scale(1.01)}}
+</style>
+<main>
+<div class="grid">
+<section class="p"><h2 style="color:var(--exp)">Exponential(1)</h2><p class="sub">data piled up near 0, long right tail</p><canvas id="c0" role="img" aria-label="Exponential data mapped through its CDF"></canvas></section>
+<section class="p"><h2 style="color:var(--gam)">Gamma(3, 1)</h2><p class="sub">a skewed hump</p><canvas id="c1" role="img" aria-label="Gamma data mapped through its CDF"></canvas></section>
+<section class="p"><h2 style="color:var(--nor)">Normal(0, 1)</h2><p class="sub">the symmetric bell curve</p><canvas id="c2" role="img" aria-label="Normal data mapped through its CDF"></canvas></section>
+</div>
+<div class="ctl">
+<button class="btn" id="play" type="button">Pause</button>
+<button class="btn alt" id="burst" type="button">Add 300 at once</button>
+<button class="btn alt" id="reset" type="button">Start again</button>
+<label for="speed">Speed <input id="speed" type="range" min="1" max="12" value="4"></label>
+<span class="count" id="count">0 data values in each panel</span>
+</div>
+<p class="tip" id="tip">💡 <b>Try this:</b> let it run for 2 or 3 minutes, then press <b>Pause</b>. Every dot lands, and in all three panels the golden bars stand at the same height: F(X) ~ U(0,1).</p>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}}
+.st{border-top:3px solid var(--line);padding-top:10px}
+.st b{display:block;font-family:Caveat,cursive;font-weight:700;font-size:26px;line-height:1.1;margin-bottom:2px}
+.st span{color:var(--mut);font-size:15px}
+.end{margin-top:22px;border-radius:26px;padding:20px;background:var(--panel);border:2px dashed var(--line);transition:border-color .4s,background .4s;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:600px){.end{grid-template-columns:minmax(0,1fr)}.end svg{max-width:140px}}
+.end.on{border:2px solid var(--exp);background:#fffaf6}
+.end .f{font-family:"Caveat Brush",cursive;font-size:clamp(44px,7vw,80px);line-height:1;color:var(--exp)}
+.end p{margin:10px 0 0;max-width:75ch;font-size:17px}
+.end .hint{color:var(--mut);font-size:14px}
+</style>
+<style>
+.say{position:sticky;bottom:12px;z-index:5;margin:10px auto 0;max-width:760px;background:var(--panel);border:2px solid var(--ink);border-radius:20px;padding:12px 16px;display:none;gap:12px;align-items:center;box-shadow:0 6px 0 #ecbfae}
+.say.on{display:flex}
+.say .n{font-family:"Caveat Brush",cursive;font-size:30px;color:var(--exp);flex:none}
+.say p{margin:0;font-size:16px}
+.say button{flex:none;border:2px solid var(--ink);background:var(--panel);border-radius:999px;min-height:44px;padding:6px 14px;cursor:pointer;font-weight:700}
+.st.now{background:#fff6f1;border-radius:14px;outline:3px solid var(--exp);outline-offset:6px}
+.p.now{outline:3px solid var(--exp);outline-offset:3px}
+</style>
+<div class="steps">
+<div class="st" id="st1" style="border-color:var(--dot)"><b>1. Data X: any shape</b><span>The coloured bars are the data. Three very different shapes.</span></div>
+<div class="st" id="st2" style="border-color:var(--ink)"><b>2. Up to the CDF</b><span>Each value rises to the dark curve. Its height is F(X), a number between 0 and 1.</span></div>
+<div class="st" id="st3" style="border-color:var(--mut)"><b>3. Across to the u-axis</b><span>The heights collect on the right. Watch the golden bars there: they all reach the dashed line, so they come out flat.</span></div>
+</div>
+<div class="end" id="end">
+<svg class="mascot" viewBox="0 0 260 230" role="img" aria-label="A cartoon brain cheering">
+<g stroke="#5a2238" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M104 160 l-10 40 M150 160 l10 40 M84 200 h14 M156 200 h14" fill="none"/>
+<path d="M58 112 q-30 -20 -24 -52" fill="none"/>
+<path d="M202 112 q30 -20 24 -52" fill="none"/>
+<path d="M60 120 c-30 -10 -24 -58 8 -60 c-2 -30 40 -46 58 -24 c16 -24 62 -16 62 14 c34 0 40 46 14 58 c14 26 -16 56 -44 44 c-12 22 -52 22 -62 0 c-26 12 -56 -10 -36 -32z" fill="#f7a8c0"/>
+<path d="M92 64 q10 14 -2 26 M140 46 q-4 18 10 26 M176 86 q-16 4 -18 20 M96 136 q12 -10 26 -2 M70 98 q14 0 18 12 M150 146 q4 -12 18 -12" fill="none" stroke-width="2.5" opacity=".55"/>
+<ellipse cx="112" cy="104" rx="16" ry="18" fill="#fff"/><ellipse cx="150" cy="104" rx="16" ry="18" fill="#fff"/>
+<circle cx="114" cy="106" r="7" fill="#5a2238" stroke="none"/><circle cx="148" cy="106" r="7" fill="#5a2238" stroke="none"/>
+<path d="M112 130 q19 22 38 0 z" fill="#f0736a"/>
+<circle cx="96" cy="126" r="7" fill="#f0736a" stroke="none" opacity=".45"/><circle cx="168" cy="126" r="7" fill="#f0736a" stroke="none" opacity=".45"/>
+</g>
+<g stroke="#f2a516" stroke-width="4" stroke-linecap="round"><path d="M28 36 l-8 -10 M40 26 l-2 -12 M222 36 l8 -10 M210 26 l2 -12"/></g>
+</svg>
+<div>
+<div class="f">F(X) ~ U(0, 1)</div>
+<p id="endText">Whatever the distribution of X, the values F(X) are uniform on (0, 1): the bars on the right of all three panels end up the same flat height.</p>
+<p class="hint" id="endHint">Keep watching until each panel has a few hundred values.</p>
+</div>
+</div>
+<div class="say" id="say" aria-live="polite"><span class="n" id="sayN">1/4</span><p id="sayT"></p><button id="sayStop" type="button">Stop</button></div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);return s*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x))};
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+const rexp=()=>-Math.log(1-Math.random());
+const rnorm=()=>{let u=0;while(u===0)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())};
+const P=[
+ {col:'--exp',a:0,b:6,F:x=>x<=0?0:1-Math.exp(-x),f:x=>x<0?0:Math.exp(-x),r:rexp,fm:1},
+ {col:'--gam',a:0,b:10,F:x=>x<=0?0:1-Math.exp(-x)*(1+x+x*x/2),f:x=>x<0?0:x*x*Math.exp(-x)/2,r:()=>rexp()+rexp()+rexp(),fm:0.27},
+ {col:'--nor',a:-3.5,b:3.5,F:Phi,f:z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI),r:rnorm,fm:0.4}
+];
+const NX=18,NU=10;
+P.forEach((p,i)=>{p.cv=$('c'+i);p.cx=p.cv.getContext('2d')});
+function reset(){P.forEach(p=>{p.xc=new Array(NX).fill(0);p.uc=new Array(NU).fill(0);p.n=0;p.dots=[];p.landed=[]});$('count').textContent='0 data values in each panel';endUpdate()}
+function size(p){const w=p.cv.clientWidth,h=Math.round(Math.max(260,Math.min(w*0.82,380))),d=Math.min(2,devicePixelRatio||1);p.W=w;p.H=h;p.cv.width=w*d;p.cv.height=h*d;p.cv.style.height=h+'px';p.cx.setTransform(d,0,0,d,0,0);
+ p.L=30;p.R=Math.round(Math.max(100,w*0.32));p.T=24;p.B=h-30;p.UA=w-p.R+16}
+const X=(p,x)=>p.L+(x-p.a)/(p.b-p.a)*(p.UA-24-p.L),Y=(p,u)=>p.B-u*(p.B-p.T);
+function draw(p){
+ const c=p.cx,ink=css('--ink'),mut=css('--mut'),dot=css('--dot'),col=css(p.col),line=css('--line');
+ c.clearRect(0,0,p.W,p.H);c.font='600 12px Quicksand, sans-serif';
+ // data histogram
+ const bw=(p.b-p.a)/NX,sc=(p.B-p.T)*0.55/(p.fm*1.1);
+ c.fillStyle=col;c.globalAlpha=0.55;p.xc.forEach((k,j)=>{const d=p.n?k/(p.n*bw):0,h=Math.min(d*sc,(p.B-p.T)*0.8);c.fillRect(X(p,p.a+j*bw)+1,p.B-h,X(p,p.a+bw)-X(p,p.a)-2,h)});c.globalAlpha=1;
+ // axes
+ c.strokeStyle=line;c.lineWidth=1;c.beginPath();c.moveTo(p.L,p.B);c.lineTo(p.UA-20,p.B);c.stroke();
+ c.fillStyle=mut;c.textAlign='center';[p.a,(p.a+p.b)/2,p.b].forEach(v=>c.fillText(+v.toFixed(1),X(p,v),p.B+15));c.fillText('x',(p.L+p.UA)/2,p.B+27);
+ // dashed level 1
+ c.strokeStyle=line;c.setLineDash([4,4]);c.beginPath();c.moveTo(p.L,Y(p,1));c.lineTo(p.UA,Y(p,1));c.stroke();c.setLineDash([]);
+ // CDF
+ c.strokeStyle=ink;c.lineWidth=3;c.beginPath();for(let i=0;i<=160;i++){const x=p.a+(p.b-p.a)*i/160;const px=X(p,x),py=Y(p,p.F(x));i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke();c.lineWidth=1;
+ // CDF label with pointer: same place in every panel
+ {let lo=p.a,hi=p.b;for(let i=0;i<50;i++){const m=(lo+hi)/2;p.F(m)<0.75?lo=m:hi=m}const qx=X(p,lo),qy=Y(p,0.75);
+  c.fillStyle=ink;c.font='700 14px Quicksand, sans-serif';c.textAlign='left';c.fillText('CDF F(x)',p.L+2,Y(p,0.93));
+  c.strokeStyle=ink;c.lineWidth=1.5;c.beginPath();c.moveTo(p.L+40,Y(p,0.93)+5);c.lineTo(qx-5,qy-2);c.stroke();c.lineWidth=1}
+ c.font='600 12px Quicksand, sans-serif';
+ // u axis
+ c.strokeStyle=mut;c.lineWidth=2;c.beginPath();c.moveTo(p.UA,Y(p,0));c.lineTo(p.UA,Y(p,1));c.stroke();c.lineWidth=1;
+ c.fillStyle=mut;c.textAlign='right';c.fillText('0',p.UA-5,Y(p,0)+4);c.fillText('1',p.UA-5,Y(p,1)+4);
+ c.fillStyle=ink;c.font='700 13px Quicksand, sans-serif';c.textAlign='left';c.fillText('u = F(X)',p.UA+4,p.T-8);c.font='600 12px Quicksand, sans-serif';
+ // u histogram (bars to the right)
+ const uw=p.R-22,umax=2;c.fillStyle=dot;c.globalAlpha=0.85;
+ p.uc.forEach((k,j)=>{const d=p.n?k/(p.n/NU):0,len=Math.min(d,umax)/umax*uw;c.fillRect(p.UA+3,Y(p,(j+1)/NU)+1,len,(Y(p,0)-Y(p,1))/NU-2)});c.globalAlpha=1;
+ if(p.n>20){const fx=p.UA+3+1/umax*uw;c.strokeStyle=ink;c.setLineDash([5,4]);c.beginPath();c.moveTo(fx,Y(p,1));c.lineTo(fx,Y(p,0));c.stroke();c.setLineDash([]);c.fillStyle=mut;c.textAlign='center';c.fillText('flat level',fx,p.B+15)}
+ // moving dots
+ c.fillStyle=dot;p.dots.forEach(d=>{c.globalAlpha=d.a;c.beginPath();c.arc(d.px,d.py,4,0,7);c.fill()});c.globalAlpha=1;
+}
+function spawn(p,anim){const x=p.r(),u=p.F(x);
+ const j=Math.floor((x-p.a)/((p.b-p.a)/NX));if(j>=0&&j<NX)p.xc[j]++;
+ if(!anim||reduce){p.uc[Math.min(NU-1,Math.floor(u*NU))]++;p.n++;return}
+ const xx=Math.min(p.b,Math.max(p.a,x));p.dots.push({x:xx,u,t:0,px:X(p,xx),py:p.B,a:1})}
+let playing=true,acc=0,last=performance.now();
+function tick(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+ if(playing){acc+=dt*(+$('speed').value)*3;while(acc>=1){acc--;P.forEach(p=>spawn(p,true))}}
+ P.forEach(p=>{p.dots.forEach(d=>{d.t+=dt*1.6;const t=d.t;
+  if(t<1){const s=t;d.px=X(p,d.x);d.py=p.B+(Y(p,d.u)-p.B)*s}
+  else if(t<2){const s=t-1;d.px=X(p,d.x)+(p.UA-X(p,d.x))*s;d.py=Y(p,d.u)}
+  else{if(!d.done){d.done=true;p.uc[Math.min(NU-1,Math.floor(d.u*NU))]++;p.n++}d.px=p.UA;d.a=Math.max(0,1-(t-2)*2)}});
+  p.dots=p.dots.filter(d=>d.a>0);draw(p)});
+ $('count').textContent=`${P[0].n} data values in each panel`;endUpdate();
+ requestAnimationFrame(tick)}
+function endUpdate(){const n=P[0].n,on=n>=250;$('end').classList.toggle('on',on);
+ $('endHint').textContent=on?'Three different shapes went in; the same flat shape came out on the right. That is the probability integral transform.':`Keep watching until each panel has a few hundred values (now ${n}).`}
+$('play').addEventListener('click',()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';const ok=!playing&&P[0].n>=250;$('tip').classList.toggle('on',ok);$('tip').innerHTML=ok?`✅ <b>Paused with ${P[0].n} values in each panel.</b> Look at the golden bars on the right of all three panels: three different shapes went in, and the same flat shape came out. <b>F(X) ~ U(0,1).</b>`:'💡 <b>Try this:</b> let it run for 2 or 3 minutes, then press <b>Pause</b>. Every dot lands, and in all three panels the golden bars stand at the same height: F(X) ~ U(0,1).'});
+$('burst').addEventListener('click',()=>{P.forEach(p=>{for(let i=0;i<300;i++)spawn(p,false)})});
+$('reset').addEventListener('click',reset);
+const ro=new ResizeObserver(()=>P.forEach(p=>{size(p);draw(p)}));P.forEach(p=>ro.observe(p.cv));
+reset();P.forEach(size);
+if(reduce){playing=false;$('play').textContent='Play';P.forEach(p=>{for(let i=0;i<300;i++)spawn(p,false)})}
+
+// ---------- voice guide ----------
+const CLIPS=[
+ {f:'audio/pit1.mp3',hi:['st1','c0','c1','c2'],speed:3,t:'Here are three kinds of data: Exponential, Gamma and Normal. The coloured bars show each data set. Look how different their shapes are.'},
+ {f:'audio/pit2.mp3',hi:['st2'],speed:1,t:'Follow one golden dot. It is one data value X. It goes up to the dark curve, the CDF. The height where it meets the curve is F of X, always a number between zero and one.'},
+ {f:'audio/pit3.mp3',hi:['st3'],speed:4,t:'Then the dot moves to the right and joins the golden bars. As more dots arrive, watch these bars. They all grow to the same height, the dashed line.'},
+ {f:'audio/pit4.mp3',hi:['end'],speed:8,t:'Three different shapes went in, and one flat shape came out. Let it run for two or three minutes, then press pause. Every dot lands, and in all three panels the golden bars stand at the same height. So, whatever the distribution of X, F of X follows the Uniform zero one distribution.'}
+];
+let gi=-1,au=null,gt=null;
+const clearHi=()=>document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));
+function stopGuide(){if(au){au.pause();au=null}clearTimeout(gt);gi=-1;clearHi();$('say').classList.remove('on');$('guide').setAttribute('aria-pressed','false');$('guide').textContent='🎧 Hear me out';$('speed').value=4}
+function playClip(i){if(i>=CLIPS.length){stopGuide();return}gi=i;const k=CLIPS[i];clearHi();
+ k.hi.forEach(id=>{const e=$(id);(e.closest('.p')||e).classList.add('now')});
+ if(i===0)reset();if(i===3&&P[0].n<250)P.forEach(p=>{for(let j=0;j<260-p.n;j++)spawn(p,false)});
+ $('speed').value=k.speed;playing=true;$('play').textContent='Pause';
+ $('sayN').textContent=`${i+1}/4`;$('sayT').textContent=k.t;$('say').classList.add('on');
+ (k.hi[0]==='end'?$('end'):$(k.hi[0])).scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});
+ const next=()=>{if(gi===i)playClip(i+1)};
+ const fallback=()=>{gt=setTimeout(next,Math.max(5000,k.t.split(' ').length*380))};
+ au=new Audio(k.f);au.addEventListener('ended',next);au.addEventListener('error',()=>{au=null;fallback()},{once:true});
+ au.play().catch(()=>{if(au){au=null;fallback()}})}
+$('guide').addEventListener('click',()=>{if(gi>=0){stopGuide();return}$('guide').setAttribute('aria-pressed','true');$('guide').textContent='■ Stop the guide';playClip(0)});
+$('sayStop').addEventListener('click',stopGuide);
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
